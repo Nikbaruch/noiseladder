@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOISE LADDER — DOWNLOAD</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Luckiest+Guy&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #06060c;
+      color: #ede9e0;
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(237, 214, 156, 0.16), transparent 55%),
+        radial-gradient(circle at 80% 85%, rgba(255, 136, 34, 0.12), transparent 50%);
+    }
+    .card {
+      background: #edd69c;
+      color: #16132b;
+      border: 2px solid #16132b;
+      box-shadow: 4px 4px 0px #16132b;
+      border-radius: 5px;
+      padding: 32px 28px;
+      max-width: 540px;
+      width: 100%;
+    }
+    .badge {
+      display: inline-block;
+      font-family: 'Luckiest Guy', cursive, sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      padding: 6px 14px 4px;
+      background: #16132b;
+      color: #edd69c;
+      border-radius: 3px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-family: 'Luckiest Guy', cursive, sans-serif;
+      font-size: 2.1rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+    .artwork {
+      width: 210px;
+      height: 210px;
+      object-fit: cover;
+      border: 2px solid #16132b;
+      box-shadow: 3px 3px 0px #16132b;
+      border-radius: 3px;
+      margin: 12px auto 18px;
+      display: none;
+    }
+    p {
+      line-height: 1.55;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+    .downloads {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .dl-btn {
+      display: block;
+      width: 100%;
+      font-family: 'Luckiest Guy', cursive, sans-serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      background: #ff9c3b;
+      color: #16132b;
+      border: 2px solid #16132b;
+      box-shadow: 2.5px 2.5px 0px #16132b;
+      border-radius: 4px;
+      padding: 13px 16px 10px;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .dl-btn:hover { background: #ffd84d; transform: translateY(-2px); }
+    .dl-btn.secondary { background: #f7e4b2; }
+    .info-box {
+      background: rgba(22, 19, 43, 0.09);
+      border-left: 3px solid #16132b;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.8rem;
+      margin-bottom: 22px;
+      word-break: break-all;
+    }
+    .back-btn {
+      display: inline-block;
+      font-family: 'Luckiest Guy', cursive, sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: #edd69c;
+      background: #16132b;
+      padding: 10px 22px 8px;
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    .back-btn:hover { background: #2c2650; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge" id="type-badge">CONFIRMATION STRIPE</div>
+    <h1 id="title">MERCI !</h1>
+    <img id="artwork" class="artwork" src="" alt="Artwork">
+    <p id="message">Vérification de votre paiement Stripe en cours...</p>
+
+    <div class="downloads" id="downloads-box">
+      <a id="dl-mp3" class="dl-btn" href="#">⬇ TÉLÉCHARGER MP3 (320 kbps)</a>
+      <a id="dl-wav" class="dl-btn secondary" href="#">⬇ TÉLÉCHARGER WAV (MASTER STUDIO)</a>
+    </div>
+
+    <div class="info-box">
+      <div><strong>RÉFÉRENCE :</strong> <span id="session-ref">—</span></div>
+    </div>
+
+    <a href="/" class="back-btn">◀ RETOUR AU SITE</a>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('session_id') || '';
+    document.getElementById('session-ref').textContent = sessionId || 'N/A';
+
+    const msgEl = document.getElementById('message');
+    const titleEl = document.getElementById('title');
+    const artEl = document.getElementById('artwork');
+    const dlBox = document.getElementById('downloads-box');
+    const dlMp3 = document.getElementById('dl-mp3');
+    const dlWav = document.getElementById('dl-wav');
+
+    let attempts = 0;
+    function checkOrder() {
+      if (!sessionId) {
+        msgEl.textContent = 'Paiement reçu ! Si vous avez payé via un lien externe, vérifiez votre email de confirmation.';
+        return;
+      }
+      fetch('/api/order-status?session_id=' + encodeURIComponent(sessionId))
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.paid) {
+            titleEl.textContent = data.title || "WE DON'T WANT TO KNEE";
+            msgEl.textContent = 'Paiement validé ! Téléchargez vos fichiers haute qualité ci-dessous :';
+            if (data.artwork) {
+              artEl.src = data.artwork;
+              artEl.style.display = 'block';
+            }
+            if (data.downloads && data.downloads.mp3) {
+              dlMp3.href = data.downloads.mp3;
+              dlMp3.style.display = 'block';
+            } else {
+              dlMp3.style.display = 'none';
+            }
+            if (data.downloads && data.downloads.wav) {
+              dlWav.href = data.downloads.wav;
+              dlWav.style.display = 'block';
+            } else {
+              dlWav.style.display = 'none';
+            }
+            dlBox.style.display = 'flex';
+          } else if (attempts < 5) {
+            attempts++;
+            msgEl.textContent = 'Confirmation du paiement en cours...';
+            setTimeout(checkOrder, 1800);
+          } else {
+            msgEl.textContent = 'Paiement en attente de confirmation bancaire. Gardez cette page ou votre référence de commande.';
+          }
+        })
+        .catch(() => {
+          msgEl.textContent = 'Paiement validé par Stripe. Contactez Noise Ladder avec votre référence ci-dessous en cas de souci.';
+        });
+    }
+
+    checkOrder();
+  </script>
+</body>
+</html>

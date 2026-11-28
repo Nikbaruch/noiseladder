@@ -1,0 +1,16 @@
+{
+  "name": "noiseladder-stripe",
+  "version": "1.0.0",
+  "description": "Noise Ladder official website with Stripe Payments and Identity integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "stripe:listen": "stripe listen --forward-to localhost:3000/api/webhook"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "stripe": "^17.7.0"
+  }
+}

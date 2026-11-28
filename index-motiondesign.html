@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NOISE LADDER — Motion Design</title>
+  <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       VARIABLES GLOBALES (Version Motion Design épurée)
+       Modifie ici pour ajuster desktop, puis surcharge dans
+       @media(max-width:768px) pour le mobile.
+       ═══════════════════════════════════════════════════════════ */
+    :root {
+      /* ── Lettres NOISE LADDER (Desktop) ──
+         ▼ ZONE D'AJUSTEMENT MANUEL : POSITION & TAILLE DES LETTRES */
+      --nl-x: 50%;
+      /* position horizontale (% / px / center — 50% = centré sur la page) */
+      --nl-y: 95px;
+      /* position verticale depuis le haut du sol  */
+      --nl-w: 544px;
+      /* largeur des lettres (544x250 natif)       */
+      --nl-h: 250px;
+      /* hauteur proportionnelle                   */
+
+      /* ── Sol ── */
+      --ground-h: 519px;
+      /* hauteur totale du sol                     */
+      --ground-mid: 260px;
+      /* moitié du sol                             */
+
+      /* ── Échelle (à droite sur Desktop comme sur Mobile) ──
+         ▼ ZONE D'AJUSTEMENT MANUEL : POSITION & TAILLE DE L'ÉCHELLE */
+      --ladder-w: 100px;
+      /* largeur de l'échelle                      */
+      --ladder-right: 105px;
+      /* distance de l'échelle depuis le bord droit */
+
+      /* ── Personnage ──
+         ▼ ZONE D'AJUSTEMENT MANUEL : TAILLE & DÉCALAGE PERSO */
+      --char-w: 290px;
+      /* largeur du personnage                     */
+      --char-h: 370px;
+      /* hauteur du personnage                     */
+      --char-hoff: 0px;
+      /* décalage horizontal (+ gauche / - droite) */
+      --char-voff: 0px;
+      /* décalage vertical                         */
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       RESET & BASE
+       ═══════════════════════════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      background: #060606;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       STRUCTURE PRINCIPALE
+       #scroller → élément invisible qui crée la hauteur de scroll
+       #scene    → conteneur fixe plein écran
+       ═══════════════════════════════════════════════════════════ */
+    #scroller {
+      height: 1200vh;
+      position: relative;
+      z-index: 0;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      height: var(--app-h, 100dvh);
+      overflow: hidden;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #scene #character,
+    #scene .music-cloud {
+      pointer-events: auto;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       NUAGES TEXTE (mêmes animations que la section Musique de index.html)
+       ▼ ZONE D'AJUSTEMENT : CLOUD_CONFIG dans le JS
+       ═══════════════════════════════════════════════════════════ */
+    .music-cloud {
+      position: absolute;
+      z-index: 18;
+      will-change: transform, opacity;
+      cursor: grab;
+      user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      .music-cloud {
+        cursor: default;
+      }
+    }
+
+    body.cloud-drag-active,
+    body.cloud-drag-active * {
+      cursor: grabbing !important;
+      user-select: none !important;
+    }
+
+    .cloud-inner {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.22s ease, filter 0.22s ease;
+      transform-origin: center center;
+    }
+
+    .music-cloud:hover .cloud-inner {
+      transform: scale(1.09);
+    }
+
+    .music-cloud.cloud-dragging .cloud-inner {
+      transform: scale(1.13);
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.48));
+    }
+
+    @keyframes cloud-blink-invite {
+      0%,
+      100% {
+        filter: brightness(1) drop-shadow(0 0 0px rgba(237, 214, 156, 0));
+      }
+
+      50% {
+        filter: brightness(1.14) drop-shadow(0 0 12px rgba(237, 214, 156, 0.7));
+      }
+    }
+
+    .music-cloud.cloud-clickable .cloud-inner {
+      animation: cloud-blink-invite 1.6s ease-in-out infinite;
+    }
+
+    .cloud-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .cloud-label {
+      position: absolute;
+      inset: 14% 12% 16% 12%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: clamp(1.35rem, 2.3vw, 2.25rem);
+      line-height: 1.12;
+      letter-spacing: 0.04em;
+      color: #16132b;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 5px #f7f1db;
+      text-shadow: 2px 3px 0px rgba(22, 19, 43, 0.24);
+      pointer-events: none;
+      user-select: none;
+      padding-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .cloud-label {
+        font-size: clamp(1rem, 5vw, 1.55rem);
+        -webkit-text-stroke: 3.5px #f7f1db;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       CIEL QUI S'OBSCURCIT & ÉTOILES
+       ═══════════════════════════════════════════════════════════ */
+    #sky-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    #stars-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ÉCHELLE (support du personnage grimpeur)
+       Pour la masquer si besoin : ajouter display: none;
+       ═══════════════════════════════════════════════════════════ */
+    #ladder {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: auto;
+      right: var(--ladder-right, 105px);
+      width: var(--ladder-w);
+      z-index: 24;
+      background: url("assets/ladder-tile.png") repeat-y top center / 100% auto;
+      overflow: visible;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SOL (#ground derrière l'échelle, #ground-fg devant l'échelle)
+       ═══════════════════════════════════════════════════════════ */
+    #ground,
+    #ground-fg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--ground-h);
+      background-repeat: no-repeat;
+      background-position: bottom center;
+      background-size: cover;
+      pointer-events: none;
+    }
+
+    #ground {
+      z-index: 12;
+      background-image: url("assets/ground-bg.png");
+    }
+
+    #ground-fg {
+      z-index: 26;
+      background-image: url("assets/ground-fg.png");
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       LETTRES NOISE LADDER (devant ground-fg)
+       ▼ ZONE D'AJUSTEMENT : --nl-x, --nl-y, --nl-w, --nl-h dans :root
+       ═══════════════════════════════════════════════════════════ */
+    #noise-letters {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--ground-h);
+      z-index: 27;
+      pointer-events: none;
+      background-image: url("assets/mobile-noise-letters.png");
+      background-size: var(--nl-w, 544px) var(--nl-h, 250px);
+      background-repeat: no-repeat;
+      background-position: var(--nl-x, 50%) var(--nl-y, 95px);
+    }
+
+    @keyframes noise-flicker {
+      0% {
+        filter: brightness(1) contrast(1);
+        background-position: var(--nl-x, 50%) var(--nl-y, 95px);
+      }
+
+      25% {
+        filter: brightness(1.35) contrast(1.4) drop-shadow(3px -2px 0px #ff1a1a);
+        background-position: calc(var(--nl-x, 50%) + 3px) calc(var(--nl-y, 95px) - 2px);
+      }
+
+      50% {
+        filter: invert(0.15) brightness(1.2) drop-shadow(-3px 2px 0px #00ffcc);
+        background-position: calc(var(--nl-x, 50%) - 3px) calc(var(--nl-y, 95px) + 2px);
+      }
+
+      75% {
+        filter: brightness(1.4) contrast(1.3) drop-shadow(2px 2px 0px #ff6600);
+        background-position: calc(var(--nl-x, 50%) + 2px) calc(var(--nl-y, 95px) + 1px);
+      }
+
+      100% {
+        filter: brightness(1) contrast(1);
+        background-position: var(--nl-x, 50%) var(--nl-y, 95px);
+      }
+    }
+
+    #noise-letters.noise-active {
+      animation: noise-flicker 0.5s steps(1) infinite;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PERSONNAGE & ANIMATION DE GRIMPE
+       ═══════════════════════════════════════════════════════════ */
+    #character {
+      position: absolute;
+      left: auto;
+      right: calc(var(--ladder-right, 105px) + var(--ladder-w) / 2 - var(--char-w) / 2 - var(--char-hoff, 0px));
+      bottom: var(--ground-h);
+      transform: translate(0, 0);
+      width: var(--char-w);
+      height: var(--char-h);
+      z-index: 30;
+      pointer-events: none;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+
+    .char-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    .char-frame.active {
+      display: block;
+    }
+
+    .char-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      backface-visibility: hidden;
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    #character.char-dragging {
+      transition: none;
+      cursor: grabbing;
+      filter: drop-shadow(0 0 14px rgba(237, 214, 156, 0.55));
+    }
+
+    body.char-drag-active,
+    body.char-drag-active * {
+      cursor: grabbing !important;
+      user-select: none !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       TABLETTE — (769px à 1080px ou écrans hauts type iPad Pro)
+       ═══════════════════════════════════════════════════════════ */
+    @media (min-width: 769px) and (max-width: 1080px),
+    (min-width: 769px) and (min-height: 1000px) {
+      #noise-letters {
+        background-size: 48vw auto;
+        background-position: 50% var(--nl-y);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       MOBILE — max-width: 768px
+       ═══════════════════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      :root {
+        --ground-h: 50vw;
+        --ground-mid: 14vw;
+        --ladder-w: 15vw;
+        --char-w: 40vw;
+        --char-h: 50vw;
+        --char-hoff: 0px;
+        --char-voff: 0px;
+        --nl-x: 4vw;
+        --nl-y: -1vw;
+        --char-mob-nudge: 0vw;
+      }
+
+      #noise-letters {
+        background-image: url('assets/mobile-noise-letters.png') !important;
+        background-size: 70vw auto !important;
+        background-repeat: no-repeat !important;
+        background-position: var(--nl-x, 4vw) var(--nl-y, -1vw);
+      }
+
+      #ladder {
+        left: auto;
+        right: 1vw;
+        transform: none;
+      }
+
+      #character,
+      #scene #character {
+        left: auto;
+        right: calc(1vw + var(--ladder-w) / 2 - var(--char-w) / 2 - var(--char-mob-nudge, 0vw));
+        transform: translate(0, 0);
+        width: var(--char-w);
+        height: var(--char-h);
+        pointer-events: none;
+        cursor: default;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="scroller"></div>
+
+  <div id="scene">
+    <canvas id="sky-canvas"></canvas>
+    <canvas id="stars-canvas"></canvas>
+    <div id="ground"></div>
+    <div id="ladder"></div>
+    <div id="ground-fg"></div>
+    <div id="noise-letters"></div>
+    <div id="clouds-container"></div>
+
+    <div id="character">
+      <div id="char-sit" class="char-frame active"><img src="assets/char-sit.png" alt=""></div>
+      <div id="char-idle" class="char-frame"><img src="assets/char-idle.png" alt=""></div>
+      <div id="char-climb-1" class="char-frame"><img src="assets/char-climb-1.png" alt=""></div>
+      <div id="char-climb-2" class="char-frame"><img src="assets/char-climb-2.png" alt=""></div>
+      <div id="char-climb-3" class="char-frame"><img src="assets/char-climb-3.png" alt=""></div>
+      <div id="char-climb-4" class="char-frame"><img src="assets/char-climb-4.png" alt=""></div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    var MOBILE_BREAKPOINT = 768;
+    var TABLET_MAX_WIDTH = 1080;
+    var IS_MOBILE = window.innerWidth <= MOBILE_BREAKPOINT;
+    var IS_TABLET = !IS_MOBILE && (window.innerWidth <= TABLET_MAX_WIDTH || window.innerHeight >= 1000);
+
+    /* ═══════════════════════════════════════════════════════════
+       FOND DU CIEL QUI S'OBSCURCIT (Jour → Crépuscule → Espace noir)
+       ═══════════════════════════════════════════════════════════ */
+    var skyCanvas = document.getElementById('sky-canvas');
+    var skyCtx = skyCanvas.getContext('2d');
+    var SKY_ZONES = [
+      [0.00, '#1a4a8e', '#5ba3d9', '#c8a97a'],
+      [0.20, '#1a4a8e', '#4a90c4', '#b8955a'],
+      [0.26, '#0a1530', '#1a2a50', '#5a3020'],
+      [0.30, '#000000', '#000000', '#000000'],
+      [0.80, '#000000', '#000000', '#000000'],
+      [1.00, '#000000', '#010308', '#020205']
+    ];
+
+    function lerpColor(a, b, t) {
+      var ai = parseInt(a.slice(1), 16), bi = parseInt(b.slice(1), 16),
+        ar = (ai >> 16) & 255, ag = (ai >> 8) & 255, ab = ai & 255,
+        br = (bi >> 16) & 255, bg = (bi >> 8) & 255, bb = bi & 255;
+      return 'rgb(' + Math.round(ar + (br - ar) * t) + ',' + Math.round(ag + (bg - ag) * t) + ',' + Math.round(ab + (bb - ab) * t) + ')';
+    }
+
+    function getSkyColors(p) {
+      var z0 = SKY_ZONES[0], z1 = SKY_ZONES[1];
+      for (var i = 0; i < SKY_ZONES.length - 1; i++) {
+        if (p >= SKY_ZONES[i][0] && p <= SKY_ZONES[i + 1][0]) {
+          z0 = SKY_ZONES[i];
+          z1 = SKY_ZONES[i + 1];
+          break;
+        }
+      }
+      var t = (p - z0[0]) / (z1[0] - z0[0] || 1);
+      return {
+        top: lerpColor(z0[1], z1[1], t),
+        mid: lerpColor(z0[2], z1[2], t),
+        bottom: lerpColor(z0[3], z1[3], t)
+      };
+    }
+
+    function drawSky(p) {
+      var W = skyCanvas.width = window.innerWidth;
+      var H = skyCanvas.height = window.innerHeight;
+      var c = getSkyColors(p);
+      var g = skyCtx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, c.top);
+      g.addColorStop(0.5, c.mid);
+      g.addColorStop(1, c.bottom);
+      skyCtx.fillStyle = g;
+      skyCtx.fillRect(0, 0, W, H);
+      if (p < 0.5) {
+        var so = Math.max(0, (0.5 - p) / 0.5) * 0.6;
+        var ghEl = document.getElementById('ground');
+        var gh = ghEl ? ghEl.offsetHeight : 519;
+        var sy = H - gh - 20;
+        var sg = skyCtx.createRadialGradient(W / 2, sy, 0, W / 2, sy, W * 0.3);
+        sg.addColorStop(0, 'rgba(255,210,80,' + (so * 0.5) + ')');
+        sg.addColorStop(0.4, 'rgba(255,150,30,' + (so * 0.3) + ')');
+        sg.addColorStop(1, 'transparent');
+        skyCtx.fillStyle = sg;
+        skyCtx.fillRect(0, 0, W, H);
+      }
+    }
+
+    var starsCanvas = document.getElementById('stars-canvas');
+    var starsCtx = starsCanvas.getContext('2d');
+    var starsBuilt = false;
+
+    function buildStars() {
+      var W = starsCanvas.width = window.innerWidth;
+      var H = starsCanvas.height = window.innerHeight;
+      starsCtx.clearRect(0, 0, W, H);
+      var n = Math.floor(W * H / 1200);
+      for (var i = 0; i < n; i++) {
+        var x = Math.random() * W;
+        var y = Math.random() * H * 0.85;
+        var r = Math.random() * 1.4 + 0.3;
+        var b = 0.4 + Math.random() * 0.6;
+        starsCtx.beginPath();
+        starsCtx.arc(x, y, r, 0, Math.PI * 2);
+        starsCtx.fillStyle = 'rgba(255,255,255,' + b + ')';
+        starsCtx.fill();
+      }
+      starsBuilt = true;
+    }
+
+    function updateStars(p) {
+      starsCanvas.style.opacity = Math.max(0, Math.min(1, (p - 0.45) / 0.25));
+      if (!starsBuilt && p > 0.3) buildStars();
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ANIMATION DU PERSONNAGE GRIMPEUR
+       ═══════════════════════════════════════════════════════════ */
+    var CLIMB_FRAMES = ['char-climb-1', 'char-climb-2', 'char-climb-3', 'char-climb-4'];
+    var PIXELS_PER_FRAME = 50, IDLE_DELAY_MS = 220, SIT_THRESHOLD = 0.02;
+    var charFrameIdx = 0, charState = 'sit', idleTimer = null, scrollAccum = 0, lastScrollY = window.scrollY;
+
+    function showFrame(id) {
+      ['char-sit', 'char-idle'].concat(CLIMB_FRAMES).forEach(function (fid) {
+        var el = document.getElementById(fid);
+        if (el) el.classList.toggle('active', fid === id);
+      });
+    }
+
+    function goIdle() {
+      if (charState === 'idle') return;
+      charState = 'idle';
+      scrollAccum = 0;
+      showFrame('char-idle');
+    }
+
+    function goSit() {
+      if (charState === 'sit') return;
+      charState = 'sit';
+      clearTimeout(idleTimer);
+      idleTimer = null;
+      charFrameIdx = 0;
+      scrollAccum = 0;
+      showFrame('char-sit');
+    }
+
+    function updateCharacter(p) {
+      if (p < SIT_THRESHOLD) {
+        goSit();
+        lastScrollY = window.scrollY;
+        return;
+      }
+      var cy = window.scrollY, delta = Math.abs(cy - lastScrollY);
+      lastScrollY = cy;
+      scrollAccum += delta;
+      var stepThreshold = IS_MOBILE ? 36 : PIXELS_PER_FRAME;
+      if (scrollAccum >= stepThreshold) {
+        var steps = Math.floor(scrollAccum / stepThreshold);
+        scrollAccum = scrollAccum % stepThreshold;
+        charFrameIdx = (charFrameIdx + steps) % CLIMB_FRAMES.length;
+        charState = 'climb';
+        showFrame(CLIMB_FRAMES[charFrameIdx]);
+      } else if (charState === 'sit') {
+        charState = 'climb';
+        showFrame(CLIMB_FRAMES[charFrameIdx]);
+      }
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () {
+        if (charState === 'climb') goIdle();
+      }, IDLE_DELAY_MS);
+    }
+
+    /* ▼ ZONE D'AJUSTEMENT position verticale du personnage */
+    var CHAR_BOTTOM_OFFSET_DESKTOP = -150;
+    var CHAR_BOTTOM_MOBILE_VW = 3.5;
+    var CHAR_BOTTOM_TABLET_PX = 110;
+    var CHAR_DRAG_VIEWPORT_SPAN = 0.42;
+    var CHAR_DRAG_SPEED = 1.0;
+
+    var charDragState = null;
+    var charDragListenersReady = false;
+
+    function stopCharacterDrag() {
+      if (!charDragState) return;
+      var el = charDragState.el;
+      charDragState = null;
+      if (el) {
+        el.classList.remove('char-dragging');
+        el.style.transform = '';
+      }
+      document.body.classList.remove('char-drag-active');
+    }
+
+    function initCharacterDrag() {
+      var charEl = document.getElementById('character');
+      if (!charEl || charDragListenersReady) return;
+      charDragListenersReady = true;
+
+      charEl.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+      charEl.addEventListener('mousedown', function (e) {
+        if (IS_MOBILE || e.button !== 0) return;
+        var scroller = document.getElementById('scroller');
+        var maxSc = scroller ? (scroller.offsetHeight - window.innerHeight) : 0;
+        if (maxSc <= 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        charDragState = {
+          el: charEl,
+          startY: e.clientY,
+          startScrollY: window.scrollY,
+          maxSc: maxSc
+        };
+        charEl.classList.add('char-dragging');
+        document.body.classList.add('char-drag-active');
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!charDragState || IS_MOBILE) return;
+        if (typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+          stopCharacterDrag();
+          return;
+        }
+        var dy = e.clientY - charDragState.startY;
+        var vh = Math.max(360, window.innerHeight);
+        var scrollPerPx = (charDragState.maxSc / (vh * CHAR_DRAG_VIEWPORT_SPAN)) * CHAR_DRAG_SPEED;
+        var nextScrollY = Math.max(0, Math.min(charDragState.maxSc, Math.round(charDragState.startScrollY + dy * scrollPerPx)));
+        var upLim = -Math.min(260, Math.round(vh * 0.34));
+        var visY = Math.max(upLim, Math.min(110, Math.round(dy * 0.55)));
+        charEl.style.transform = 'translateY(' + visY + 'px)';
+        if (nextScrollY !== window.scrollY) {
+          window.scrollTo({ top: nextScrollY, left: 0, behavior: 'instant' });
+        }
+      });
+
+      window.addEventListener('mouseup', stopCharacterDrag);
+      window.addEventListener('blur', stopCharacterDrag);
+    }
+
+    function measureLayout() {
+      document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
+      var charEl = document.getElementById('character');
+      if (!charEl) return;
+
+      if (IS_MOBILE) {
+        var bottomPx = Math.round(window.innerWidth * (CHAR_BOTTOM_MOBILE_VW / 100));
+        charEl.style.bottom = bottomPx + 'px';
+      } else if (IS_TABLET) {
+        charEl.style.bottom = CHAR_BOTTOM_TABLET_PX + 'px';
+      } else {
+        var groundHDesk = Math.min(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ground-h')) || 519, window.innerHeight * 0.35);
+        charEl.style.bottom = (groundHDesk + CHAR_BOTTOM_OFFSET_DESKTOP) + 'px';
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ▼ ZONE D'AJUSTEMENT MANUEL : LES 2 NUAGES TEXTE (SECTION MUSIQUE)
+       - png  : image du nuage dans assets/ (cloud-1.png à cloud-9.png)
+       - text : texte affiché au centre du nuage (sans bouton lecture)
+       - w/h  : taille du nuage sur desktop (px)
+       - xPct : position horizontale à gauche de l'échelle (0..100)
+       - vPos : hauteur verticale (% de l'écran)
+       - pIn / pFull / pFadeOut / pOut : timing d'entrée/sortie au scroll (0..1)
+       ═══════════════════════════════════════════════════════════ */
+    var CLOUD_CONFIG = [
+      { png: 'assets/cloud-2.png', text: 'Soundcheck party',  w: 500, h: 286, xPct: 24, vPos: 34, pIn: 0.06, pFull: 0.14, pFadeOut: 0.36, pOut: 0.44, z: 20 },
+      { png: 'assets/cloud-5.png', text: '20 Nov 26, Vilnius', w: 480, h: 276, xPct: 68, vPos: 62, pIn: 0.10, pFull: 0.18, pFadeOut: 0.38, pOut: 0.46, z: 21 }
+    ];
+    var CLOUD_EASE_IN = 3, CLOUD_EASE_OUT = 2;
+    var CLOUD_DRAG_THRESHOLD = 6;
+    var cloudEls = [];
+    var activeCloudDrag = null;
+    var cloudDragListenersReady = false;
+
+    function clampCloudOffsets(item, vw, vh) {
+      var w = item.cfg.w, h = item.cfg.h;
+      var keepX = Math.min(120, Math.round(w * 0.4));
+      var keepY = Math.min(90, Math.round(h * 0.45));
+      var minX = -w + keepX, maxX = vw - keepX;
+      var minY = -h + keepY, maxY = vh - keepY;
+      var x = item.baseX + item.dragDx;
+      var y = item.baseY + item.dragDy;
+      if (x < minX) item.dragDx = minX - item.baseX;
+      else if (x > maxX) item.dragDx = maxX - item.baseX;
+      if (y < minY) item.dragDy = minY - item.baseY;
+      else if (y > maxY) item.dragDy = maxY - item.baseY;
+    }
+
+    function promoteCloudZ(targetItem) {
+      cloudEls.forEach(function (other) {
+        if (other === targetItem) {
+          other.dragZ = 23;
+        } else {
+          var cur = typeof other.dragZ === 'number' ? other.dragZ : (other.cfg.z || 18);
+          other.dragZ = Math.max(15, cur - 1);
+        }
+        other.el.style.zIndex = String(other.dragZ);
+      });
+    }
+
+    function stopActiveCloudDrag() {
+      if (!activeCloudDrag) return;
+      var drag = activeCloudDrag;
+      activeCloudDrag = null;
+      drag.item.el.classList.remove('cloud-dragging');
+      document.body.classList.remove('cloud-drag-active');
+    }
+
+    function initDesktopCloudDragListeners() {
+      if (cloudDragListenersReady) return;
+      cloudDragListenersReady = true;
+
+      window.addEventListener('mousemove', function (e) {
+        if (!activeCloudDrag || IS_MOBILE) return;
+        if (typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+          stopActiveCloudDrag();
+          return;
+        }
+        var item = activeCloudDrag.item;
+        var dx = e.clientX - activeCloudDrag.startX;
+        var dy = e.clientY - activeCloudDrag.startY;
+        if (!activeCloudDrag.moved && Math.hypot(dx, dy) >= CLOUD_DRAG_THRESHOLD) {
+          activeCloudDrag.moved = true;
+          item.el.classList.add('cloud-dragging');
+          document.body.classList.add('cloud-drag-active');
+          promoteCloudZ(item);
+        }
+        if (activeCloudDrag.moved) {
+          item.dragDx = activeCloudDrag.startDragDx + dx;
+          item.dragDy = activeCloudDrag.startDragDy + dy;
+          clampCloudOffsets(item, window.innerWidth, window.innerHeight);
+          item.el.style.left = Math.round(item.baseX + item.dragDx) + 'px';
+          item.el.style.top = Math.round(item.baseY + item.dragDy) + 'px';
+        }
+      });
+
+      window.addEventListener('mouseup', stopActiveCloudDrag);
+      window.addEventListener('blur', stopActiveCloudDrag);
+    }
+
+    function buildClouds() {
+      var container = document.getElementById('clouds-container');
+      if (!container) return;
+      container.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:18;';
+      CLOUD_CONFIG.forEach(function (cfg) {
+        var el = document.createElement('div');
+        el.className = 'music-cloud';
+        el.style.cssText = 'width:' + cfg.w + 'px;height:' + cfg.h + 'px;z-index:' + (cfg.z || 18) + ';';
+
+        var inner = document.createElement('div');
+        inner.className = 'cloud-inner';
+
+        var bg = document.createElement('img');
+        bg.className = 'cloud-bg';
+        bg.src = cfg.png;
+        bg.alt = '';
+        bg.onerror = function () { this.onerror = null; this.src = 'assets/cloud-1.png'; };
+        inner.appendChild(bg);
+
+        var label = document.createElement('div');
+        label.className = 'cloud-label';
+        label.textContent = cfg.text;
+        inner.appendChild(label);
+
+        el.appendChild(inner);
+        container.appendChild(el);
+
+        var item = {
+          el: el,
+          cfg: cfg,
+          baseX: 0,
+          baseY: 0,
+          dragDx: 0,
+          dragDy: 0,
+          dragZ: cfg.z || 18
+        };
+        cloudEls.push(item);
+
+        el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        el.addEventListener('mousedown', function (e) {
+          if (IS_MOBILE || e.button !== 0 || parseFloat(el.style.opacity || '0') <= 0.1) return;
+          e.preventDefault();
+          e.stopPropagation();
+          activeCloudDrag = {
+            item: item,
+            startX: e.clientX,
+            startY: e.clientY,
+            startDragDx: item.dragDx,
+            startDragDy: item.dragDy,
+            moved: false
+          };
+        });
+      });
+
+      initDesktopCloudDragListeners();
+    }
+
+    function updateClouds(p) {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var st = getComputedStyle(document.documentElement);
+      var ladderW = parseFloat(st.getPropertyValue('--ladder-w')) || 100;
+      var ladderRight = parseFloat(st.getPropertyValue('--ladder-right')) || 105;
+      var ladderLeft = vw - ladderRight - ladderW;
+      var usableW = Math.max(420, ladderLeft - 40);
+      cloudEls.forEach(function (item) {
+        var cfg = item.cfg, el = item.el;
+        el.style.width = cfg.w + 'px';
+        el.style.height = cfg.h + 'px';
+        var finalY = vh * (cfg.vPos / 100) - cfg.h / 2;
+        var pct = typeof cfg.xPct === 'number' ? cfg.xPct : 50;
+        var finalX = 20 + Math.max(0, usableW - cfg.w) * (pct / 100);
+        item.baseX = finalX;
+        item.baseY = finalY;
+        clampCloudOffsets(item, vw, vh);
+        var tx = 0, op = 0;
+        if (p < cfg.pIn) { tx = vw + cfg.w; op = 0; }
+        else if (p <= cfg.pFull) { var t = 1 - Math.pow(1 - (p - cfg.pIn) / (cfg.pFull - cfg.pIn), CLOUD_EASE_IN); tx = (vw + cfg.w) * (1 - t); op = t; }
+        else if (p < cfg.pFadeOut) { tx = 0; op = 1; }
+        else if (p <= cfg.pOut) { var t2 = Math.pow((p - cfg.pFadeOut) / (cfg.pOut - cfg.pFadeOut), CLOUD_EASE_OUT); tx = -t2 * (vw + cfg.w); op = 1 - t2; }
+        else { tx = -(vw + cfg.w); op = 0; }
+        if (op <= 0.1 && activeCloudDrag && activeCloudDrag.item === item) stopActiveCloudDrag();
+        el.style.left = Math.round(finalX + (item.dragDx || 0)) + 'px';
+        el.style.top = Math.round(finalY + (item.dragDy || 0)) + 'px';
+        el.style.transform = 'translate(' + tx + 'px,0)';
+        el.style.opacity = op;
+        el.style.pointerEvents = op > 0.1 ? 'auto' : 'none';
+        el.classList.toggle('cloud-clickable', op > 0.25);
+      });
+    }
+
+    function updateCloudsMobile(p) {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var mobTops = [22, 50];
+      var mobLefts = [4, 12];
+      cloudEls.forEach(function (item, idx) {
+        var cfg = item.cfg, el = item.el;
+        var w = vw * 0.72;
+        var h = w * 0.57;
+        el.style.width = Math.round(w) + 'px';
+        el.style.height = Math.round(h) + 'px';
+        var tx = 0, op = 0;
+        if (p < cfg.pIn) { tx = vw + w; op = 0; }
+        else if (p <= cfg.pFull) { var t = 1 - Math.pow(1 - (p - cfg.pIn) / (cfg.pFull - cfg.pIn), CLOUD_EASE_IN); tx = vw * (1 - t); op = t; }
+        else if (p < cfg.pFadeOut) { tx = 0; op = 1; }
+        else if (p <= cfg.pOut) { var t2 = Math.pow((p - cfg.pFadeOut) / (cfg.pOut - cfg.pFadeOut), CLOUD_EASE_OUT); tx = -t2 * (vw + w); op = 1 - t2; }
+        else { tx = -(vw + w); op = 0; }
+        el.style.left = Math.round(vw * ((mobLefts[idx] || 6) / 100)) + 'px';
+        el.style.top = Math.round(vh * ((mobTops[idx] || 30) / 100)) + 'px';
+        el.style.transform = 'translateX(' + tx + 'px)';
+        el.style.opacity = op;
+        el.style.pointerEvents = op > 0.1 ? 'auto' : 'none';
+        el.classList.toggle('cloud-clickable', op > 0.25);
+      });
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       DÉFILEMENT DE L'ÉCHELLE, DU SOL & DES LETTRES NOISE LADDER
+       ═══════════════════════════════════════════════════════════ */
+    var TILE_H = 200, SM = 8;
+    var $ladder = document.getElementById('ladder');
+
+    function updateGroundAndLadder(p) {
+      if ($ladder) {
+        $ladder.style.backgroundPositionY = (p * TILE_H * SM) + 'px';
+      }
+      var prog = p <= SIT_THRESHOLD ? 0 : Math.min(1, (p - SIT_THRESHOLD) / 0.23);
+      var currentTY = prog * (window.innerHeight * 1.1);
+      ['ground', 'ground-fg', 'noise-letters'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.style.transform = 'translateY(' + currentTY + 'px)';
+      });
+    }
+
+    function onScroll() {
+      var scroller = document.getElementById('scroller');
+      var maxSc = scroller ? (scroller.offsetHeight - window.innerHeight) : 0;
+      if (maxSc <= 0) return;
+      var p = Math.max(0, Math.min(1, 1 - window.scrollY / maxSc));
+
+      drawSky(p);
+      updateStars(p);
+      updateCharacter(p);
+      updateGroundAndLadder(p);
+      if (IS_MOBILE) {
+        updateCloudsMobile(p);
+      } else {
+        updateClouds(p);
+      }
+    }
+
+    function jumpToGroundStart() {
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      var scroller = document.getElementById('scroller');
+      var maxSc = scroller ? (scroller.offsetHeight - window.innerHeight) : 0;
+      window.scrollTo({ top: maxSc, left: 0, behavior: 'instant' });
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ▼ ZONE D'AJUSTEMENT MANUEL : ANIMATION GLITCH AUTO DES LETTRES NOISE LADDER
+       Déclenche automatiquement l'animation noise-flicker à intervalle régulier
+       (sans besoin de survol souris).
+       ═══════════════════════════════════════════════════════════ */
+    var NOISE_GLITCH_INTERVAL_MS = 3200; /* intervalle régulier entre deux glitches (ms) */
+    var NOISE_GLITCH_DURATION_MS = 650;  /* durée d'un glitch actif (ms)                 */
+    var NOISE_GLITCH_INITIAL_MS  = 900;  /* délai avant le premier glitch (ms)           */
+    var noiseGlitchIntervalId = null;
+    var noiseGlitchStopTimer = null;
+
+    function triggerNoiseGlitchBurst() {
+      var noiseEl = document.getElementById('noise-letters');
+      if (!noiseEl) return;
+      clearTimeout(noiseGlitchStopTimer);
+      noiseEl.classList.remove('noise-active');
+      void noiseEl.offsetWidth;
+      noiseEl.classList.add('noise-active');
+      noiseGlitchStopTimer = setTimeout(function () {
+        if (noiseEl) noiseEl.classList.remove('noise-active');
+      }, NOISE_GLITCH_DURATION_MS);
+    }
+
+    function initNoiseAutoGlitch() {
+      clearInterval(noiseGlitchIntervalId);
+      setTimeout(function () {
+        triggerNoiseGlitchBurst();
+        noiseGlitchIntervalId = setInterval(triggerNoiseGlitchBurst, NOISE_GLITCH_INTERVAL_MS);
+      }, NOISE_GLITCH_INITIAL_MS);
+    }
+
+    function init() {
+      IS_MOBILE = window.innerWidth <= MOBILE_BREAKPOINT;
+      IS_TABLET = !IS_MOBILE && (window.innerWidth <= TABLET_MAX_WIDTH || window.innerHeight >= 1000);
+      measureLayout();
+      buildClouds();
+      initCharacterDrag();
+      initNoiseAutoGlitch();
+      showFrame('char-sit');
+      drawSky(0);
+      jumpToGroundStart();
+      setTimeout(function () {
+        jumpToGroundStart();
+        onScroll();
+      }, 60);
+    }
+
+    var lastResizeWidth = window.innerWidth;
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () {
+      IS_MOBILE = window.innerWidth <= MOBILE_BREAKPOINT;
+      IS_TABLET = !IS_MOBILE && (window.innerWidth <= TABLET_MAX_WIDTH || window.innerHeight >= 1000);
+      if (!IS_MOBILE || window.innerWidth !== lastResizeWidth) {
+        lastResizeWidth = window.innerWidth;
+        measureLayout();
+        buildStars();
+      }
+      onScroll();
+    });
+    window.addEventListener('load', init);
+  </script>
+</body>
+
+</html>

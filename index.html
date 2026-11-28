@@ -16,35 +16,56 @@
    @media(max-width:768px) pour le mobile.
    ═══════════════════════════════════════════════════════════ */
     :root {
-      /* ── Lettres NOISE LADDER ── */
-      --nl-x: center;
-      /* position horizontale (center / px / %)   */
-      --nl-y: 170px;
-      /* position verticale depuis le bas du sol   */
+      /* ── Lettres NOISE LADDER (Desktop avec mobile-noise-letters.png) ──
+         ▼ ZONE D'AJUSTEMENT MANUEL : POSITION & TAILLE DES LETTRES */
+      --nl-x: 50%;
+      /* position horizontale (% / px / center — 50% = centré sur la page) */
+      --nl-y: 95px;
+      /* position verticale depuis le haut du sol  */
+      --nl-w: 544px;
+      /* largeur des lettres (544x250 natif)       */
+      --nl-h: 250px;
+      /* hauteur proportionnelle                   */
 
       /* ── Sol ── */
       --ground-h: 519px;
       /* hauteur totale du sol                     */
       --ground-mid: 260px;
-      /* moitié du sol (utilisé pour le hint)      */
+      /* moitié du sol                             */
 
-      /* ── Échelle ── */
+      /* ── Hint "CLIMB TO EXPLORE" ──
+         ▼ ZONE D'AJUSTEMENT MANUEL : POSITION DU HINT DESKTOP */
+      --hint-x: 33%;
+      /* position horizontale du hint              */
+      --hint-bottom: 430px;
+      /* hauteur du hint depuis le bas de l'écran  */
+
+      /* ── Échelle (à droite sur Desktop comme sur Mobile) ──
+         ▼ ZONE D'AJUSTEMENT MANUEL : POSITION & TAILLE DE L'ÉCHELLE */
       --ladder-w: 100px;
       /* largeur de l'échelle                      */
+      --ladder-right: 105px;
+      /* distance de l'échelle depuis le bord droit */
 
-      /* ── Personnage ── */
+      /* ── Personnage ──
+         ▼ ZONE D'AJUSTEMENT MANUEL : TAILLE & DÉCALAGE PERSO */
       --char-w: 290px;
       /* largeur du personnage                     */
       --char-h: 370px;
       /* hauteur du personnage                     */
       --char-hoff: 0px;
-      /* décalage horizontal depuis le centre      */
+      /* décalage horizontal (+ gauche / - droite) */
       --char-voff: 0px;
       /* décalage vertical (non utilisé en direct) */
 
-      /* ── Bulle BD ── */
+      /* ── Bulle BD ──
+         ▼ ZONE D'AJUSTEMENT MANUEL : POSITION DE LA BULLE DESKTOP */
       --bubble-w: 150px;
       /* largeur de la bulle                       */
+      --bubble-hoff: 10px;
+      /* décalage horizontal par rapport à l'échelle */
+      --bubble-voff: -450px;
+      /* décalage vertical au-dessus du perso      */
       --bubble-top: 40vh;
       /* non utilisé directement, conservé         */
 
@@ -74,27 +95,57 @@
       --psat-bottom: 20px;
       /* ← depuis le bas de l'écran            */
 
-      /* ── Bio ──
-         ▼ ZONE D'AJUSTEMENT MANUEL : TEXTE & TYPO DE LA BIO (DESKTOP)
-         - --bio-font         : police du texte ("Luckiest Guy" style BD)
-         - --bio-size-desktop : taille du texte (min, fluide, max)
-         - --bio-line-height  : espacement entre les lignes
-         - --bio-col-w        : largeur des colonnes de texte          */
+      /* ── Bio & UFO (Desktop 1 colonne) ──
+         ▼ ZONE D'AJUSTEMENT MANUEL : POSITION UFO & COLONNE BIO UNIQUE */
+      --ufo-x: 44%;
+      /* position horizontale de l'UFO (50% = centre) */
+      --ufo-top: 10px;
+      /* position verticale de l'UFO               */
+      --ufo-w: 660px;
+      /* largeur de l'UFO                          */
+      --ufo-h: 528px;
+      /* hauteur de l'UFO                          */
       --bio-font: "Luckiest Guy", cursive, sans-serif;
-      --bio-size-desktop: clamp(1.05rem, 1.55vw, 1.55rem);
-      --bio-line-height: 1.45;
+      --bio-size-desktop: clamp(0.95rem, 1.38vw, 1.38rem);
+      --bio-line-height: 1.42;
+      --bio-col-x: 44%;
+      /* position horizontale de la colonne unique */
       --bio-col-gap: 75px;
-      /* écart depuis le centre pour chaque colonne */
-      --bio-col-w: 440px;
-      /* largeur d'une colonne de texte             */
-      --bio-col-top: 32vh;
-      /* position verticale des colonnes            */
+      /* conservé pour compatibilité               */
+      --bio-col-w: 600px;
+      /* largeur de la colonne de texte unique     */
+      --bio-col-top: 31vh;
+      /* position verticale du texte               */
 
       /* ── Étoiles contact ── */
       --star-size: 80px;
       /* taille de base des étoiles               */
       --bubble-contact-w: 180px;
       /* largeur des bulles de description        */
+
+      /* ═══════════════════════════════════════════════════════════
+         ▼ ZONE D'AJUSTEMENT MANUEL : SHOP (SYSTÈME SOLAIRE DESKTOP)
+         Modifie ces valeurs pour régler la vue en orbite et perspective :
+         - --shop-sun-x / --shop-sun-y : centre du système solaire (50% = centre)
+         - --shop-sun-size             : taille du soleil (sun.png)
+         - --shop-orbit-rx             : largeur (rayon horizontal) de l'orbite
+         - --shop-orbit-ry             : aplatissement vertical (effet perspective 3D)
+         - --shop-orbit-tilt           : inclinaison désaxée de l'orbite (ex: -9deg)
+         - --shop-planet-size          : taille des planètes au premier plan
+         - --shop-product-size         : taille du produit DANS la planète (%)
+         ═══════════════════════════════════════════════════════════ */
+      --shop-sun-x: 43%;
+      --shop-sun-y: 44%;
+      --shop-sun-size: 280px;
+      --shop-orbit-rx: 610px;
+      --shop-orbit-ry: 195px;
+      --shop-orbit-tilt: -8deg;
+      --shop-planet-size: 230px;
+      --shop-product-size: 62%;
+      --shop-arrow-size: 46px;
+      --shop-arrow-prev-left: 42px;
+      --shop-arrow-next-right: calc(var(--ladder-right, 105px) + var(--ladder-w, 100px) / 2 + var(--char-w, 290px) / 2 + 34px);
+      --shop-arrow-y: 50%;
 
       /* ═══════════════════════════════════════════════════════════
          ▼ ZONE D'AJUSTEMENT MANUEL : ÉPAISSEUR DES BORDS & CONTOURS
@@ -130,6 +181,7 @@
     body {
       width: 100%;
       overflow-x: hidden;
+      overscroll-behavior-x: none;
       overscroll-behavior-y: none;
       -webkit-tap-highlight-color: transparent;
       background: #060606;
@@ -157,8 +209,8 @@
     }
 
     #scroller {
-      height: 800vh;
-      /* ← longueur totale du scroll. 800vh = 8 écrans */
+      height: 1200vh;
+      /* ← longueur totale du scroll. 1200vh = 12 écrans (inclut le Shop + section cachée Galaxie) */
       position: relative;
       z-index: 0;
     }
@@ -216,19 +268,36 @@
 
     /* ═══════════════════════════════════════════════════════════
    ÉCHELLE
-   Élément vertical centré, s'étend de haut en bas.
+   Élément vertical à droite, s'étend de haut en bas.
    L'image se répète verticalement (repeat-y).
-   ▼ ZONE D'AJUSTEMENT : --ladder-w dans :root
+   ▼ ZONE D'AJUSTEMENT : --ladder-w et --ladder-right dans :root
    ═══════════════════════════════════════════════════════════ */
     #ladder {
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      left: auto;
+      right: var(--ladder-right, 105px);
+      transform: none;
       width: var(--ladder-w);
       z-index: 24;
       background: url("assets/ladder-tile.png") repeat-y top center / 100% auto;
+      overflow: visible;
+    }
+
+    /* Fin de l'échelle tout en haut (ladder-begin.png retourné à l'envers, aligné au pixel sur --ladder-w) */
+    #ladder-end-cap {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% - 2px);
+      width: calc(var(--ladder-w) * 2.9851);
+      height: calc(var(--ladder-w) * 2.9851);
+      transform: translateX(-50%) scaleY(-1);
+      transform-origin: center center;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      display: none;
     }
 
 
@@ -258,16 +327,16 @@
     }
 
     #ground-fg {
-      z-index: 27;
+      z-index: 26;
       background-image: url("assets/ground-fg.png");
     }
 
 
     /* ═══════════════════════════════════════════════════════════
    LETTRES NOISE LADDER
-   PNG positionné sur le sol.
+   PNG positionné devant ground-fg (utilise mobile-noise-letters.png).
    L'animation noise-flicker s'active au survol (via JS).
-   ▼ ZONE D'AJUSTEMENT : --nl-x et --nl-y dans :root
+   ▼ ZONE D'AJUSTEMENT : --nl-x, --nl-y, --nl-w, --nl-h dans :root
    ═══════════════════════════════════════════════════════════ */
     #noise-letters {
       position: absolute;
@@ -275,33 +344,38 @@
       left: 0;
       right: 0;
       height: var(--ground-h);
-      z-index: 26;
+      z-index: 27;
       pointer-events: none;
-      background-image: url("assets/noise-letters.png");
-      background-size: 1073px 151px;
+      background-image: url("assets/mobile-noise-letters.png");
+      background-size: var(--nl-w, 544px) var(--nl-h, 250px);
       background-repeat: no-repeat;
-      background-position: var(--nl-x) var(--nl-y);
+      background-position: var(--nl-x, 50%) var(--nl-y, 95px);
     }
 
     @keyframes noise-flicker {
       0% {
-        background-image: url("assets/letters-noise1.png");
+        filter: brightness(1) contrast(1);
+        background-position: var(--nl-x, 50%) var(--nl-y, 95px);
       }
 
       25% {
-        background-image: url("assets/letters-noise2.png");
+        filter: brightness(1.35) contrast(1.4) drop-shadow(3px -2px 0px #ff1a1a);
+        background-position: calc(var(--nl-x, 50%) + 3px) calc(var(--nl-y, 95px) - 2px);
       }
 
       50% {
-        background-image: url("assets/letters-noise3.png");
+        filter: invert(0.15) brightness(1.2) drop-shadow(-3px 2px 0px #00ffcc);
+        background-position: calc(var(--nl-x, 50%) - 3px) calc(var(--nl-y, 95px) + 2px);
       }
 
       75% {
-        background-image: url("assets/letters-noise4.png");
+        filter: brightness(1.4) contrast(1.3) drop-shadow(2px 2px 0px #ff6600);
+        background-position: calc(var(--nl-x, 50%) + 2px) calc(var(--nl-y, 95px) + 1px);
       }
 
       100% {
-        background-image: url("assets/letters-noise1.png");
+        filter: brightness(1) contrast(1);
+        background-position: var(--nl-x, 50%) var(--nl-y, 95px);
       }
     }
 
@@ -327,17 +401,36 @@
       position: absolute;
       z-index: 18;
       will-change: transform, opacity;
+      cursor: grab;
+      user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      .music-cloud {
+        cursor: pointer;
+      }
+    }
+
+    body.cloud-drag-active,
+    body.cloud-drag-active * {
+      cursor: grabbing !important;
+      user-select: none !important;
     }
 
     .cloud-inner {
       position: absolute;
       inset: 0;
-      transition: transform 0.22s ease;
+      transition: transform 0.22s ease, filter 0.22s ease;
       transform-origin: center center;
     }
 
     .music-cloud:hover .cloud-inner {
       transform: scale(1.09);
+    }
+
+    .music-cloud.cloud-dragging .cloud-inner {
+      transform: scale(1.13);
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.48));
     }
 
     /* Clignotement doux des nuages à leur arrivée pour indiquer qu'ils sont cliquables */
@@ -416,6 +509,7 @@
       -webkit-user-drag: none;
       width: 100px;
       height: 100px;
+      cursor: pointer;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%) scale(1);
@@ -438,14 +532,14 @@
     /* ═══════════════════════════════════════════════════════════
    BULLE BD — AU-DESSUS DU PERSONNAGE
    ▼ ZONE D'AJUSTEMENT DESKTOP :
-     --bubble-w   : largeur de la bulle
-     bottom       : ground-h + char-h + offset (-450px ici)
+     --bubble-w, --bubble-hoff, --bubble-voff dans :root
    ═══════════════════════════════════════════════════════════ */
     #speech-bubble {
       position: fixed;
-      left: calc(50% + var(--char-hoff));
-      transform: translateX(-50%);
-      bottom: calc(var(--ground-h) + var(--char-h) + -450px);
+      left: auto;
+      right: calc(var(--ladder-right, 105px) + var(--ladder-w) / 2 - var(--bubble-w) / 2 + var(--bubble-hoff, 10px));
+      transform: none;
+      bottom: calc(var(--ground-h) + var(--char-h) + var(--bubble-voff, -450px));
       width: var(--bubble-w);
       z-index: 36;
       pointer-events: none;
@@ -461,21 +555,21 @@
 
     @keyframes bubble-bounce-in {
       0% {
-        transform: translateX(-50%) translateY(-30px) scale(0.6);
+        transform: translateY(-30px) scale(0.6);
         opacity: 0;
       }
 
       60% {
-        transform: translateX(-50%) translateY(6px) scale(1.05);
+        transform: translateY(6px) scale(1.05);
         opacity: 1;
       }
 
       80% {
-        transform: translateX(-50%) translateY(-4px) scale(0.97);
+        transform: translateY(-4px) scale(0.97);
       }
 
       100% {
-        transform: translateX(-50%) translateY(0) scale(1);
+        transform: translateY(0) scale(1);
         opacity: 1;
       }
     }
@@ -493,18 +587,22 @@
     /* ═══════════════════════════════════════════════════════════
    PERSONNAGE
    ▼ ZONE D'AJUSTEMENT :
-     --char-w / --char-h : taille du personnage
+     --char-w, --char-h, --char-hoff dans :root
      CHAR_BOTTOM_OFFSET_DESKTOP dans le JS pour la hauteur
    ═══════════════════════════════════════════════════════════ */
     #character {
       position: absolute;
-      left: calc(50% + var(--char-hoff));
+      left: auto;
+      right: calc(var(--ladder-right, 105px) + var(--ladder-w) / 2 - var(--char-w) / 2 - var(--char-hoff, 0px));
       bottom: var(--ground-h);
-      transform: translate(-50%, 0);
+      transform: translate(0, 0);
       width: var(--char-w);
       height: var(--char-h);
       z-index: 30;
       pointer-events: none;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
     }
 
     .char-frame {
@@ -533,11 +631,11 @@
 
       0%,
       100% {
-        transform: translate(-50%, 0) translateY(0);
+        transform: translate(0, 0) translateY(0);
       }
 
       50% {
-        transform: translate(-50%, 0) translateY(-12px);
+        transform: translate(0, 0) translateY(-12px);
       }
     }
 
@@ -557,14 +655,33 @@
       animation: char-bob 1.8s ease-in-out infinite;
     }
 
+    #character.char-dragging {
+      animation: none !important;
+      transition: none;
+      cursor: grabbing;
+      filter: drop-shadow(0 0 14px rgba(237, 214, 156, 0.55));
+    }
+
+    #character.char-in-galaxy {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    body.char-drag-active,
+    body.char-drag-active * {
+      cursor: grabbing !important;
+      user-select: none !important;
+    }
+
 
     /* ═══════════════════════════════════════════════════════════
    HINT "CLIMB TO EXPLORE"
+   ▼ ZONE D'AJUSTEMENT : --hint-x et --hint-bottom dans :root
    ═══════════════════════════════════════════════════════════ */
     #hint {
       position: absolute;
-      bottom: calc(var(--ground-mid) - 200px);
-      left: 50%;
+      bottom: min(var(--hint-bottom, 430px), 62vh);
+      left: var(--hint-x, 33%);
       transform: translateX(-50%);
       z-index: 60;
       display: flex;
@@ -594,11 +711,11 @@
 
       0%,
       100% {
-        transform: translateX(-20%) translateY(0);
+        transform: translateX(-50%) translateY(0);
       }
 
       50% {
-        transform: translateX(-20%) translateY(-10px);
+        transform: translateX(-50%) translateY(-10px);
       }
     }
 
@@ -791,24 +908,28 @@
       transform: translateY(0) scale(1);
     }
 
-    #burger-nav.open .burger-link:nth-child(5) {
+    #burger-nav.open .burger-link:nth-child(6) {
       transition-delay: 0.00s;
     }
 
-    #burger-nav.open .burger-link:nth-child(4) {
+    #burger-nav.open .burger-link:nth-child(5) {
       transition-delay: 0.03s;
     }
 
-    #burger-nav.open .burger-link:nth-child(3) {
+    #burger-nav.open .burger-link:nth-child(4) {
       transition-delay: 0.06s;
     }
 
-    #burger-nav.open .burger-link:nth-child(2) {
+    #burger-nav.open .burger-link:nth-child(3) {
       transition-delay: 0.09s;
     }
 
-    #burger-nav.open .burger-link:nth-child(1) {
+    #burger-nav.open .burger-link:nth-child(2) {
       transition-delay: 0.12s;
+    }
+
+    #burger-nav.open .burger-link:nth-child(1) {
+      transition-delay: 0.15s;
     }
 
     .burger-link:hover {
@@ -820,18 +941,37 @@
       transform: translateY(1px) scale(0.97) !important;
     }
 
-    /* Bouton icône Burger (les 3 barres empilées en bas à gauche) */
+    /* Bouton icône Burger (les 3 barres empilées en bas à gauche)
+       Toujours visible dans toutes les sections, auto-hide immersif uniquement dans le jeu Galaxie (desktop) */
     #burger-toggle {
       pointer-events: auto;
       background: transparent;
       border: none;
       padding: 4px 0;
+      margin: 0;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 5px;
       outline: none;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      opacity: 1;
+      transition: opacity 0.42s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @media (min-width: 769px) and (hover: hover) {
+      body.in-galaxy #burger-toggle {
+        padding: 20px 26px 18px 18px;
+        margin: -16px -26px -18px -18px;
+        opacity: 0;
+      }
+
+      body.in-galaxy #burger-nav.burger-intro #burger-toggle,
+      body.in-galaxy #burger-nav.open #burger-toggle,
+      body.in-galaxy #burger-nav:hover #burger-toggle,
+      body.in-galaxy #burger-toggle:hover,
+      body.in-galaxy #burger-toggle:focus-visible {
+        opacity: 1;
+      }
     }
 
     #burger-toggle:hover {
@@ -906,6 +1046,24 @@
       transform: translate(-50%, 0);
       opacity: 1;
       pointer-events: auto;
+    }
+
+    @media (min-width: 769px) and (hover: hover) {
+      #cloud-player.visible {
+        opacity: 0;
+        transition: transform 0.32s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.42s ease;
+      }
+
+      #cloud-player.visible::before {
+        content: '';
+        position: absolute;
+        inset: -24px -18px -24px -18px;
+      }
+
+      #cloud-player.visible.cp-intro,
+      #cloud-player.visible:hover {
+        opacity: 1;
+      }
     }
 
     .cp-controls {
@@ -1046,11 +1204,11 @@
    ═══════════════════════════════════════════════════════════ */
     #ufo-wrap {
       position: absolute;
-      left: 50%;
-      top: var(--ufo-top);
+      left: var(--ufo-x, 44%);
+      top: var(--ufo-top, 10px);
       transform: translateX(-50%);
-      width: var(--ufo-w);
-      height: var(--ufo-h);
+      width: var(--ufo-w, 660px);
+      height: var(--ufo-h, 528px);
       z-index: 28;
       pointer-events: none;
       will-change: transform, opacity;
@@ -1114,7 +1272,7 @@
 
 
     /* ═══════════════════════════════════════════════════════════
-   BIO — TEXTE TYPEWRITER (deux colonnes)
+   BIO — TEXTE TYPEWRITER (1 colonne sur Desktop)
    ═══════════════════════════════════════════════════════════ */
     #bio-text-wrap {
       position: absolute;
@@ -1135,12 +1293,15 @@
     #bio-col-left {
       position: absolute;
       top: var(--bio-col-top);
-      right: calc(50% + var(--bio-col-gap));
-      width: var(--bio-col-w);
-      text-align: right;
+      left: var(--bio-col-x, 44%);
+      right: auto;
+      transform: translateX(-50%);
+      width: min(var(--bio-col-w, 600px), 68vw);
+      text-align: center;
     }
 
     #bio-col-right {
+      display: none;
       position: absolute;
       top: var(--bio-col-top);
       left: calc(50% + var(--bio-col-gap));
@@ -1634,6 +1795,942 @@
       padding: 6px 4px 2px;
     }
 
+    /* ═══════════════════════════════════════════════════════════
+   SECTION SHOP — SYSTÈME SOLAIRE EN ORBITE DÉSAXÉE (PERSPECTIVE 3D)
+   ▼ ZONE D'AJUSTEMENT MANUEL : --shop-sun-*, --shop-orbit-*, --shop-planet-* dans :root
+   ═══════════════════════════════════════════════════════════ */
+    #shop-solar-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      will-change: opacity;
+    }
+
+    #shop-solar-wrap.shop-active {
+      visibility: visible;
+    }
+
+    /* Anneau d'orbite elliptique désaxé */
+    #shop-orbit-svg {
+      position: absolute;
+      left: var(--shop-sun-x, 50%);
+      top: var(--shop-sun-y, 45%);
+      transform: translate(-50%, -50%) rotate(var(--shop-orbit-tilt, -9deg));
+      z-index: 4;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* Soleil au centre du système solaire */
+    #shop-sun {
+      position: absolute;
+      left: var(--shop-sun-x, 50%);
+      top: var(--shop-sun-y, 45%);
+      width: var(--shop-sun-size, 320px);
+      height: var(--shop-sun-size, 320px);
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    @keyframes shop-sun-pulse {
+
+      0%,
+      100% {
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 0 26px rgba(255, 175, 40, 0.55));
+      }
+
+      50% {
+        transform: scale(1.04) rotate(8deg);
+        filter: drop-shadow(0 0 44px rgba(255, 140, 20, 0.85));
+      }
+    }
+
+    #shop-sun img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      animation: shop-sun-pulse 9s ease-in-out infinite;
+    }
+
+    /* Chaque planète en orbite (enfants directs de #shop-solar-wrap pour passer devant/derrière #shop-sun) */
+    .shop-planet-node {
+      position: absolute;
+      left: var(--shop-sun-x, 50%);
+      top: var(--shop-sun-y, 45%);
+      width: var(--shop-planet-size, 220px);
+      height: var(--shop-planet-size, 220px);
+      margin-left: calc(var(--shop-planet-size, 220px) / -2);
+      margin-top: calc(var(--shop-planet-size, 220px) / -2);
+      pointer-events: none;
+      will-change: transform, filter;
+    }
+
+    .shop-planet-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.25s ease;
+    }
+
+    #shop-solar-wrap.shop-active .shop-planet-node.planet-clickable .shop-planet-body {
+      pointer-events: auto;
+    }
+
+    .shop-planet-node.planet-clickable .shop-planet-body:hover {
+      filter: drop-shadow(0 0 24px rgba(237, 214, 156, 0.92));
+      transform: scale(1.08);
+    }
+
+    .shop-planet-product-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.72));
+      transition: filter 0.3s ease;
+    }
+
+    .shop-planet-node.product-revealed .shop-planet-product-img {
+      filter: drop-shadow(0 0 18px rgba(237, 214, 156, 0.55)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.72));
+    }
+
+    /* Étiquette BD sous la planète arrêtée au premier plan */
+    #shop-planet-badge {
+      position: absolute;
+      left: var(--shop-sun-x, 43%);
+      top: calc(var(--shop-sun-y, 44%) + var(--shop-orbit-ry, 195px) + var(--shop-planet-size, 230px) * 0.58 + 10px);
+      transform: translateX(-50%) translateY(6px);
+      z-index: 16;
+      max-width: 88vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: var(--burger-bg, #edd69c);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 3px;
+      box-shadow: var(--ui-shadow-offset, 2px) var(--ui-shadow-offset, 2px) 0px var(--burger-border, #16132b);
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      padding: 5px 12px 3px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+
+    #shop-planet-badge.badge-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Flèches gauche / droite du Shop (apparaissent à l'entrée, disparaissent, réapparaissent au survol)
+       ▼ ZONE D'AJUSTEMENT MANUEL : --shop-arrow-size, --shop-arrow-prev-left, --shop-arrow-next-right, --shop-arrow-y dans :root */
+    .shop-nav-arrow {
+      position: absolute;
+      top: var(--shop-arrow-y, 50%);
+      transform: translate(-50%, -50%);
+      z-index: 22;
+      padding: 44px 16px;
+      margin: 0;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.42s ease, visibility 0.42s ease;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    #shop-nav-prev {
+      left: var(--shop-arrow-prev-left, 42px);
+      transform: translate(-50%, -50%);
+    }
+
+    #shop-nav-next {
+      left: auto;
+      right: var(--shop-arrow-next-right, 334px);
+      transform: translate(50%, -50%);
+    }
+
+    #shop-solar-wrap.shop-active .shop-nav-arrow {
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #shop-solar-wrap.shop-active.arrows-visible .shop-nav-arrow,
+    #shop-solar-wrap.shop-active .shop-nav-arrow:focus-visible {
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      #shop-solar-wrap.shop-active .shop-nav-arrow:hover {
+        opacity: 1;
+      }
+
+      .shop-nav-arrow:hover .shop-arrow-glyph {
+        background: var(--burger-bg-hover, #f7e4b2);
+        transform: scale(1.08);
+        box-shadow: 3px 3px 0px var(--burger-border, #16132b);
+      }
+    }
+
+    .shop-arrow-glyph {
+      width: var(--shop-arrow-size, 44px);
+      height: var(--shop-arrow-size, 44px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--burger-bg, #edd69c);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 4px;
+      box-shadow: var(--ui-shadow-offset, 2px) var(--ui-shadow-offset, 2px) 0px var(--burger-border, #16132b);
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: calc(var(--shop-arrow-size, 44px) * 0.46);
+      line-height: 1;
+      padding-top: 2px;
+      user-select: none;
+      transition: background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.2s ease;
+    }
+
+    .shop-nav-arrow:focus-visible .shop-arrow-glyph {
+      background: var(--burger-bg-hover, #f7e4b2);
+      transform: scale(1.08);
+    }
+
+    .shop-nav-arrow:active .shop-arrow-glyph {
+      transform: scale(0.94);
+    }
+
+    /* ── Fiche Produit (Style Menu BD grand format) au clic sur un produit ── */
+    #shop-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 960;
+      background: rgba(6, 6, 10, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    #shop-modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #shop-modal {
+      width: min(94vw, 1280px);
+      height: min(90vh, 860px);
+      max-width: 94vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--burger-bg, #edd69c);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 6px;
+      box-shadow: 5px 5px 0px var(--burger-border, #16132b);
+      padding: 20px 26px 24px;
+      color: var(--burger-border, #16132b);
+      transform: scale(0.92) translateY(12px);
+      transition: transform 0.25s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    #shop-modal-backdrop.open #shop-modal {
+      transform: scale(1) translateY(0);
+    }
+
+    #shop-modal .cm-header {
+      flex-shrink: 0;
+      margin-bottom: 16px;
+    }
+
+    #shop-dialog-title {
+      font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+      line-height: 1.15;
+    }
+
+    #shop-close {
+      width: 38px;
+      height: 38px;
+      background: var(--burger-bg-hover, #f7e4b2);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 4px;
+      box-shadow: 2px 2px 0px var(--burger-border, #16132b);
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    #shop-close:hover {
+      background: #fff3d1;
+      transform: scale(1.05);
+    }
+
+    .sp-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(280px, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .sp-img-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      background: #16132b;
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 4px;
+      box-shadow: 2.5px 2.5px 0px var(--burger-border, #16132b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 68px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #sp-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: opacity 0.16s ease, transform 0.2s ease;
+    }
+
+    .sp-img-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 6;
+      width: 46px;
+      height: 46px;
+      background: var(--burger-bg, #edd69c);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 4px;
+      box-shadow: 2px 2px 0px var(--burger-border, #16132b);
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 2px;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.18s ease, background 0.18s ease, transform 0.18s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    #sp-img-prev {
+      left: 12px;
+    }
+
+    #sp-img-next {
+      right: 12px;
+    }
+
+    .sp-img-arrow.is-single {
+      opacity: 0.36;
+      cursor: default;
+    }
+
+    .sp-img-arrow:not(.is-single):hover {
+      background: var(--burger-bg-hover, #f7e4b2);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .sp-img-arrow:not(.is-single):active {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    #sp-img-counter {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: rgba(237, 214, 156, 0.92);
+      border: 1.5px solid var(--burger-border, #16132b);
+      border-radius: 3px;
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      padding: 3px 10px 1px;
+      pointer-events: none;
+    }
+
+    .sp-info-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 14px;
+    }
+
+    .sp-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #sp-category {
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      background: var(--burger-border, #16132b);
+      color: var(--burger-bg, #edd69c);
+      padding: 5px 11px 3px;
+      border-radius: 3px;
+    }
+
+    #sp-price {
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 1.75rem;
+      color: var(--burger-border, #16132b);
+      padding-top: 3px;
+    }
+
+    #sp-desc {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      font-family: "Share Tech Mono", monospace;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--burger-border, #16132b);
+      background: #fbf1d6;
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 3px;
+      padding: 14px 16px;
+    }
+
+    #sp-buy-btn {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 54px;
+      background: var(--burger-bg-hover, #f7e4b2);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 4px;
+      box-shadow: 2.5px 2.5px 0px var(--burger-border, #16132b);
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      padding-top: 4px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    #sp-buy-btn:hover {
+      background: #fff3d1;
+      transform: translateY(-2px);
+    }
+
+    #sp-buy-btn:active {
+      transform: translateY(1px);
+    }
+
+    @media (max-width: 960px) {
+      #shop-modal {
+        overflow-y: auto;
+        padding: 16px;
+      }
+
+      .sp-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(220px, 1.35fr) auto;
+        gap: 14px;
+      }
+
+      .sp-img-frame {
+        height: min(48vh, 430px);
+        padding: 14px 52px;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION CACHÉE GALAXIE (TOUT EN HAUT DE L'ÉCHELLE)
+       - Fond étoilé 3D façon économiseur d'écran Windows (canvas)
+       - Personnage saut → vol horizontal Superman + tir laser 3D
+       - Barre musique en haut à gauche (auto-hide desktop / persistante mobile)
+       - Contrôles tactiles dédiés sur mobile/tablette (masqués sur desktop)
+       ═══════════════════════════════════════════════════════════ */
+    html.galaxy-touch-lock,
+    body.galaxy-touch-lock {
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #galaxy-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 26;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #galaxy-layer.galaxy-active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    body.galaxy-touch-lock #galaxy-layer.galaxy-active {
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    #galaxy-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Haut de l'échelle de retour (réapparaît en bas à droite quand Superman s'en approche) */
+    #galaxy-exit-ladder {
+      position: absolute;
+      bottom: -45px;
+      right: var(--ladder-right, 105px);
+      width: var(--ladder-w, 100px);
+      height: 45px;
+      z-index: 6;
+      background: url("assets/ladder-tile.png") repeat-y top center / 100% auto;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 420px, 0);
+      will-change: transform, opacity;
+      filter: drop-shadow(0 0 16px rgba(255, 210, 105, 0.55));
+      overflow: visible;
+    }
+
+    #gal-exit-cap {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% - 2px);
+      width: calc(var(--ladder-w, 100px) * 2.9851);
+      height: calc(var(--ladder-w, 100px) * 2.9851);
+      transform: translateX(-50%) scaleY(-1);
+      transform-origin: center center;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      display: block;
+    }
+
+    @keyframes gal-exit-bob {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-6px); }
+    }
+
+    #gal-exit-badge {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + var(--ladder-w, 100px) * 2.9851 + 6px);
+      transform: translateX(-50%);
+      background: var(--burger-bg, #edd69c);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 3px;
+      box-shadow: var(--ui-shadow-offset, 2px) var(--ui-shadow-offset, 2px) 0px var(--burger-border, #16132b);
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      padding: 4px 10px 2px;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      animation: gal-exit-bob 1.2s ease-in-out infinite;
+    }
+
+    #galaxy-rocket {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 240px;
+      margin-left: -120px;
+      margin-top: -120px;
+      z-index: 8;
+      pointer-events: none;
+      will-change: transform, opacity;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #galaxy-layer.galaxy-active #galaxy-rocket {
+      opacity: 1;
+    }
+
+    .gal-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 0 18px rgba(255, 196, 90, 0.35));
+    }
+
+    .gal-frame.active {
+      display: block;
+    }
+
+    @keyframes gal-burst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.95;
+      }
+
+      60% {
+        transform: translate(-50%, -50%) scale(1.45);
+        opacity: 0.65;
+      }
+
+      100% {
+        transform: translate(-50%, -50%) scale(2.1);
+        opacity: 0;
+      }
+    }
+
+    #gal-transform-flash {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 245, 190, 0.95) 0%, rgba(255, 155, 40, 0.65) 45%, rgba(255, 90, 0, 0) 75%);
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    #gal-transform-flash.bursting {
+      animation: gal-burst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Barre Musique Galaxie en haut à gauche (style BD, auto-hide sur desktop avec réapparition au survol) */
+    #galaxy-music-zone {
+      position: fixed;
+      top: 44px;
+      left: 192px;
+      padding: 14px 22px 22px 8px;
+      z-index: 510;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    #galaxy-music-zone.gm-active {
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #galaxy-music-bar {
+      width: 390px;
+      max-width: calc(100vw - 385px);
+      min-width: 240px;
+      height: 54px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--burger-bg, #edd69c);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 3px;
+      box-shadow: var(--ui-shadow-offset, 2px) var(--ui-shadow-offset, 2px) 0px var(--burger-border, #16132b);
+      user-select: none;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #galaxy-music-zone.gm-active.gm-intro #galaxy-music-bar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (hover: hover) {
+
+      #galaxy-music-zone.gm-active:hover #galaxy-music-bar,
+      body.in-galaxy.gm-hovered #galaxy-music-zone.gm-active #galaxy-music-bar {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      body.in-galaxy #mute-btn {
+        opacity: 0;
+        transition: opacity 0.42s ease, background 0.2s, transform 0.18s ease;
+      }
+
+      body.in-galaxy.galaxy-hud-intro #mute-btn,
+      body.in-galaxy #mute-btn:hover,
+      body.in-galaxy.gm-hovered #mute-btn {
+        opacity: 1;
+      }
+    }
+
+    @media (hover: none) {
+      #galaxy-music-zone.gm-active #galaxy-music-bar {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Compteur Score du mini-jeu Galaxie (haut droite, style BD) */
+    #galaxy-score {
+      position: fixed;
+      top: 52px;
+      right: 32px;
+      z-index: 505;
+      pointer-events: none;
+      background: var(--burger-bg, #edd69c);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 3px;
+      box-shadow: var(--ui-shadow-offset, 2px) var(--ui-shadow-offset, 2px) 0px var(--burger-border, #16132b);
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      padding: 6px 14px 4px;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+      user-select: none;
+    }
+
+    #galaxy-score.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #gm-title {
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      color: var(--burger-border, #16132b);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.1;
+      padding-top: 2px;
+    }
+
+    #gm-progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #16132b;
+      border-radius: 2px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      touch-action: none;
+    }
+
+    #gm-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff8822, #ffd84d);
+      pointer-events: none;
+    }
+
+    /* Contrôles tactiles mobiles Galaxie (strictement cachés sur desktop souris) */
+    #gm-mob-exit,
+    #galaxy-mobile-controls,
+    #galaxy-mobile-hint {
+      display: none;
+    }
+
+    #gm-mob-exit {
+      position: fixed;
+      z-index: 495;
+      align-items: center;
+      justify-content: center;
+      background: var(--burger-bg, #edd69c);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 3px;
+      box-shadow: var(--ui-shadow-offset, 2px) var(--ui-shadow-offset, 2px) 0px var(--burger-border, #16132b);
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.12s ease, background 0.12s ease;
+    }
+
+    #gm-mob-exit:active {
+      transform: translateY(1px) scale(0.95);
+      background: var(--burger-bg-hover, #f7e4b2);
+    }
+
+    #galaxy-mobile-controls {
+      position: fixed;
+      z-index: 495;
+      align-items: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .gm-mob-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--burger-bg, #edd69c);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 4px;
+      box-shadow: var(--ui-shadow-offset, 2px) var(--ui-shadow-offset, 2px) 0px var(--burger-border, #16132b);
+      color: var(--burger-border, #16132b);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+
+    .gm-mob-btn.gm-mob-fire {
+      background: #ff9c3b;
+      color: #16132b;
+    }
+
+    .gm-mob-btn.is-pressed,
+    .gm-mob-btn:active {
+      transform: translateY(2px) scale(0.94);
+      background: #ffd84d;
+    }
+
+    #galaxy-mobile-hint {
+      position: fixed;
+      z-index: 492;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      background: rgba(22, 19, 43, 0.82);
+      border: 1.5px solid var(--burger-bg, #edd69c);
+      border-radius: 999px;
+      color: var(--burger-bg, #edd69c);
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      user-select: none;
+    }
+
+    #galaxy-mobile-hint.visible {
+      opacity: 1;
+    }
+
+    /* Tablettes tactiles (ex: iPad 820x1180) : affiche les contrôles tactiles en mode Galaxie */
+    @media (min-width: 769px) and (hover: none) and (pointer: coarse) {
+      body.in-galaxy #gm-mob-exit {
+        display: inline-flex;
+        opacity: 1;
+        pointer-events: auto;
+        top: 102px;
+        right: 32px;
+        height: 38px;
+        padding: 3px 14px 0;
+        font-size: 0.92rem;
+      }
+
+      body.in-galaxy #galaxy-mobile-controls {
+        display: flex;
+        opacity: 1;
+        pointer-events: auto;
+        bottom: 26px;
+        right: 28px;
+        gap: 12px;
+      }
+
+      body.in-galaxy .gm-mob-btn {
+        height: 54px;
+        padding: 4px 20px 0;
+        font-size: 1.1rem;
+      }
+
+      body.in-galaxy #galaxy-mobile-hint {
+        display: block;
+        top: 150px;
+        padding: 6px 16px 4px;
+        font-size: 0.9rem;
+      }
+    }
+
+
+    /* Petit desktop / laptop (1081px à 1320px ou hauteur <= 780px) : planètes imposantes sans rogner le bandeau en bas */
+    @media (min-width: 769px) and (max-width: 1320px) and (max-height: 999px),
+    (min-width: 769px) and (max-height: 780px) {
+      :root {
+        --shop-sun-x: 42%;
+        --shop-sun-y: 42%;
+        --shop-sun-size: 235px;
+        --shop-orbit-rx: 490px;
+        --shop-orbit-ry: 162px;
+        --shop-planet-size: 195px;
+        --shop-arrow-size: 44px;
+        --shop-arrow-prev-left: 36px;
+        --shop-arrow-next-right: calc(var(--ladder-right, 105px) + var(--ladder-w, 100px) / 2 + var(--char-w, 290px) / 2 + 28px);
+      }
+    }
 
     /* ═══════════════════════════════════════════════════════════
    TABLETTE — (769px à 1080px ou écrans hauts type iPad Pro)
@@ -1643,10 +2740,32 @@
     @media (min-width: 769px) and (max-width: 1080px),
     (min-width: 769px) and (min-height: 1000px) {
 
-      /* Adapte la largeur du titre NOISE LADDER pour ne pas rogner les bords sur iPad */
+      :root {
+        --ufo-x: 38%;
+        --ufo-w: 480px;
+        --ufo-h: 384px;
+        --bio-col-x: 38%;
+        --bio-col-w: 440px;
+        --shop-sun-x: 39%;
+        --shop-sun-y: 44%;
+        --shop-sun-size: 235px;
+        --shop-orbit-rx: 390px;
+        --shop-orbit-ry: 168px;
+        --shop-planet-size: 195px;
+        --shop-arrow-size: 42px;
+        --shop-arrow-prev-left: 34px;
+        --shop-arrow-next-right: calc(var(--ladder-right, 105px) + var(--ladder-w, 100px) / 2 + var(--char-w, 290px) / 2 + 28px);
+        --shop-arrow-y: calc(var(--shop-sun-y) + var(--shop-orbit-ry) * 0.65);
+      }
+
+      .shop-nav-arrow {
+        padding: 10px;
+      }
+
+      /* Adapte la largeur du titre NOISE LADDER et le centre sur iPad/tablette */
       #noise-letters {
-        background-size: 92vw auto;
-        background-position: center var(--nl-y);
+        background-size: 48vw auto;
+        background-position: 50% var(--nl-y);
       }
 
       /* Bulle BD placée juste au-dessus du personnage abaissé sur tablette */
@@ -1705,6 +2824,21 @@
         --ui-shadow-offset: 1.5px;
         --text-stroke-w: 1.4px;
         --icon-stroke-w: 1px;
+
+        /* ── Shop (Système Solaire Mobile — planètes panoramiques élargies, débordement latéral admis) ──
+           ▼ ZONE D'AJUSTEMENT MANUEL MOBILE : */
+        --shop-sun-x: 42vw;
+        --shop-sun-y: 43vh;
+        --shop-sun-size: 38vw;
+        --shop-orbit-rx: 56vw;
+        --shop-orbit-ry: 29vw;
+        --shop-orbit-tilt: -8deg;
+        --shop-planet-size: 33vw;
+        --shop-product-size: 62%;
+        --shop-arrow-size: 10.5vw;
+        --shop-arrow-prev-left: 7.5vw;
+        --shop-arrow-next-right: 30vw;
+        --shop-arrow-y: calc(var(--shop-sun-y) + var(--shop-orbit-ry) + var(--shop-planet-size) * 0.44);
       }
 
       /* ── Lettres NOISE LADDER mobile ── */
@@ -1727,12 +2861,15 @@
       }
 
       /* ── Personnage : centré sur l'échelle à droite ── */
-      #character {
+      #character,
+      #scene #character {
         left: auto;
         right: calc(1vw + var(--ladder-w) / 2 - var(--char-w) / 2 - var(--char-mob-nudge, 0vw));
         transform: translate(0, 0);
         width: var(--char-w);
         height: var(--char-h);
+        pointer-events: none;
+        cursor: default;
       }
 
       /* ── Bulle BD mobile ── */
@@ -1773,12 +2910,14 @@
       #bio-col-left {
         right: auto !important;
         left: 5vw !important;
+        transform: none !important;
         top: 19vh;
         width: 68vw;
         text-align: left;
       }
 
       #bio-col-right {
+        display: block;
         left: 5vw !important;
         right: auto !important;
         top: 56vh;
@@ -1980,6 +3119,371 @@
         width: 6.4vw;
         height: 4vw;
       }
+
+      /* ── Shop Système Solaire Mobile ── */
+      #shop-planet-badge {
+        font-size: 3.1vw;
+        padding: 1.2vw 2.8vw 0.8vw;
+        max-width: 76vw;
+        top: calc(var(--shop-sun-y, 43vh) + var(--shop-orbit-ry, 29vw) + var(--shop-planet-size, 33vw) * 0.58 + 3.2vw);
+      }
+
+      .shop-nav-arrow {
+        padding: 10px;
+      }
+
+      #shop-modal-backdrop {
+        padding: 10px;
+      }
+
+      #shop-modal {
+        width: 95vw;
+        height: 90vh;
+        max-width: 95vw;
+        max-height: 92vh;
+        padding: 14px;
+        overflow-y: auto;
+      }
+
+      .sp-img-frame {
+        height: min(46vh, 390px);
+        min-height: 200px;
+        max-height: none;
+        padding: 14px 48px;
+      }
+
+      .sp-img-arrow {
+        width: 38px;
+        height: 38px;
+        font-size: 0.95rem;
+      }
+
+      /* ── Galaxie & Barre Musique Mobile (reste toujours visible sur mobile) ── */
+      #galaxy-exit-ladder {
+        right: 1vw;
+        bottom: 0;
+        height: 14vw;
+      }
+
+      #gal-exit-badge {
+        font-size: 3vw;
+        padding: 1vw 2.4vw 0.6vw;
+      }
+
+      #galaxy-rocket {
+        width: 40vw;
+        height: 40vw;
+        margin-left: -20vw;
+        margin-top: -20vw;
+      }
+
+      #galaxy-score {
+        top: 25vw;
+        right: 4vw;
+        height: 8.5vw;
+        display: flex;
+        align-items: center;
+        font-size: 3.3vw;
+        padding: 0.8vw 3vw 0;
+      }
+
+      #burger-toggle {
+        padding: 4px 0;
+        margin: 0;
+        opacity: 1 !important;
+      }
+
+      #galaxy-music-zone {
+        top: 10vw;
+        left: 19vw;
+        right: 4vw;
+        padding: 0;
+      }
+
+      #galaxy-music-zone.gm-active #galaxy-music-bar {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+      }
+
+      #galaxy-music-bar {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        height: 13vw;
+        padding: 1.8vw 2.4vw;
+        gap: 2vw;
+      }
+
+      #galaxy-music-bar .cp-controls {
+        gap: 1.4vw;
+      }
+
+      #galaxy-music-bar .cp-btn {
+        width: 7.4vw;
+        height: 7.4vw;
+      }
+
+      #galaxy-music-bar .cp-btn svg {
+        width: 3.6vw;
+        height: 3.6vw;
+      }
+
+      #gm-title {
+        font-size: 3vw;
+      }
+
+      #gm-progress-wrap {
+        height: 2.8vw;
+      }
+
+      body.in-galaxy #gm-mob-exit {
+        display: inline-flex;
+        opacity: 1;
+        pointer-events: auto;
+        top: 25vw;
+        left: 4vw;
+        right: auto;
+        height: 8.5vw;
+        padding: 0.8vw 3vw 0;
+        font-size: 3.1vw;
+      }
+
+      body.in-galaxy #galaxy-mobile-controls {
+        display: flex;
+        opacity: 1;
+        pointer-events: auto;
+        bottom: 4vw;
+        right: 4vw;
+        gap: 2.4vw;
+      }
+
+      body.in-galaxy .gm-mob-btn {
+        height: 12.5vw;
+        padding: 1vw 3.8vw 0;
+        font-size: 3.6vw;
+      }
+
+      body.in-galaxy .gm-mob-btn.gm-mob-fire {
+        padding: 1vw 5.2vw 0;
+        font-size: 4vw;
+      }
+
+      body.in-galaxy #galaxy-mobile-hint {
+        display: block;
+        top: 36vw;
+        padding: 1.4vw 3.6vw 1vw;
+        font-size: 2.8vw;
+      }
+    }
+
+    /* Ajustement paysage mobile (hauteur réduite) pour que le menu burger à 6 boutons, la bio et le shop restent entièrement visibles */
+    @media (max-height: 500px) and (max-width: 900px) {
+      :root {
+        --shop-sun-x: 42vw;
+        --shop-sun-y: 40vh;
+        --shop-sun-size: 25vh;
+        --shop-orbit-rx: 46vw;
+        --shop-orbit-ry: 23vh;
+        --shop-orbit-tilt: -8deg;
+        --shop-planet-size: 27vh;
+        --shop-arrow-size: 36px;
+        --shop-arrow-prev-left: 28px;
+        --shop-arrow-next-right: 27vw;
+        --shop-arrow-y: 50%;
+      }
+
+      #mute-btn {
+        top: 10px;
+        left: 12px;
+        width: 42px;
+        height: 42px;
+      }
+
+      #mute-btn svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      #volume-hint {
+        top: 31px;
+        left: 64px;
+      }
+
+      #volume-hint-label {
+        font-size: 1rem;
+      }
+
+      #burger-nav {
+        bottom: 10px;
+        left: 12px;
+      }
+
+      #burger-items {
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+
+      .burger-link {
+        width: 118px;
+        height: 30px;
+        font-size: 0.95rem;
+        padding-left: 10px;
+      }
+
+      .burger-bar {
+        width: 40px;
+        height: 7px;
+      }
+
+      #bio-col-left {
+        top: 10vh !important;
+        width: 72vw !important;
+      }
+
+      #bio-col-right {
+        top: 52vh !important;
+        width: 72vw !important;
+      }
+
+      .bio-col-text {
+        font-size: clamp(0.7rem, 2.6vh, 0.95rem) !important;
+        line-height: 1.25 !important;
+      }
+
+      #shop-planet-badge {
+        top: calc(var(--shop-sun-y, 40vh) + var(--shop-orbit-ry, 23vh) + var(--shop-planet-size, 27vh) * 0.58 + 8px);
+        font-size: 0.8rem;
+      }
+
+      .shop-nav-arrow {
+        padding: 8px;
+      }
+
+      #shop-modal {
+        width: 95vw;
+        height: 92vh;
+        max-width: 95vw;
+        max-height: 92vh;
+        padding: 10px 14px;
+        overflow: hidden;
+      }
+
+      .sp-layout {
+        grid-template-columns: 1.2fr 1fr;
+        grid-template-rows: 1fr;
+        gap: 14px;
+      }
+
+      .sp-img-frame {
+        height: 100%;
+        min-height: 170px;
+        max-height: none;
+        padding: 10px 44px;
+      }
+
+      #galaxy-exit-ladder {
+        right: 1vw;
+        bottom: -95px;
+        height: 36px;
+      }
+
+      #gal-exit-badge {
+        font-size: 0.78rem;
+        padding: 2px 8px 1px;
+      }
+
+      #galaxy-rocket {
+        width: 30vh;
+        height: 30vh;
+        margin-left: -15vh;
+        margin-top: -15vh;
+      }
+
+      #galaxy-score {
+        top: 10px;
+        right: 12px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        font-size: 0.82rem;
+        padding: 2px 10px 0;
+      }
+
+      #galaxy-music-zone {
+        top: 10px;
+        left: 64px;
+        right: auto;
+        padding: 0;
+      }
+
+      #galaxy-music-bar {
+        width: min(300px, calc(100vw - 320px));
+        min-width: 210px;
+        height: 42px;
+        padding: 5px 10px;
+        gap: 8px;
+      }
+
+      #galaxy-music-bar .cp-controls {
+        gap: 5px;
+      }
+
+      #galaxy-music-bar .cp-btn {
+        width: 28px;
+        height: 28px;
+      }
+
+      #galaxy-music-bar .cp-btn svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      #gm-title {
+        font-size: 0.78rem;
+      }
+
+      #gm-progress-wrap {
+        height: 7px;
+      }
+
+      body.in-galaxy #gm-mob-exit {
+        display: inline-flex;
+        opacity: 1;
+        pointer-events: auto;
+        top: 10px;
+        left: auto;
+        right: 138px;
+        height: 36px;
+        padding: 2px 10px 0;
+        font-size: 0.78rem;
+      }
+
+      body.in-galaxy #galaxy-mobile-controls {
+        display: flex;
+        opacity: 1;
+        pointer-events: auto;
+        bottom: 10px;
+        right: 12px;
+        gap: 10px;
+      }
+
+      body.in-galaxy .gm-mob-btn {
+        height: 42px;
+        padding: 3px 14px 0;
+        font-size: 0.86rem;
+      }
+
+      body.in-galaxy .gm-mob-btn.gm-mob-fire {
+        padding: 3px 18px 0;
+        font-size: 0.94rem;
+      }
+
+      body.in-galaxy #galaxy-mobile-hint {
+        display: block;
+        top: 58px;
+        padding: 4px 12px 2px;
+        font-size: 0.75rem;
+      }
     }
   </style>
 </head>
@@ -1998,9 +3502,10 @@
   <!-- Menu Burger en bas à gauche -->
   <nav id="burger-nav" aria-label="Quick section menu">
     <div id="burger-items">
-      <button type="button" class="burger-link" data-section="LINKS" data-target-p="0.96">LINKS</button>
-      <button type="button" class="burger-link" data-section="BIO" data-target-p="0.74">BIO</button>
-      <button type="button" class="burger-link" data-section="VIDEO" data-target-p="0.52">VIDEO</button>
+      <button type="button" class="burger-link" data-section="LINKS" data-target-p="0.865">LINKS</button>
+      <button type="button" class="burger-link" data-section="SHOP" data-target-p="0.77">SHOP</button>
+      <button type="button" class="burger-link" data-section="BIO" data-target-p="0.645">BIO</button>
+      <button type="button" class="burger-link" data-section="VIDEO" data-target-p="0.505">VIDEO</button>
       <button type="button" class="burger-link" data-section="MUSIC" data-target-p="0.26">MUSIC</button>
       <button type="button" class="burger-link" data-section="GROUND" data-target-p="0.00">GROUND</button>
     </div>
@@ -2050,6 +3555,42 @@
     </a>
   </div>
 
+  <!-- Lecteur Musique Galaxie en haut à gauche (auto-hide desktop avec réapparition au survol, persistant sur mobile) -->
+  <div id="galaxy-music-zone" aria-label="Galaxy Music Player">
+    <div id="galaxy-music-bar">
+      <div class="cp-controls">
+        <button type="button" class="cp-btn" id="gm-prev" aria-label="Previous galaxy track">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+          </svg>
+        </button>
+        <button type="button" class="cp-btn" id="gm-play" aria-label="Play or Pause galaxy track">
+          <svg id="gm-play-icon" viewBox="0 0 24 24">
+            <polygon points="6,4 20,12 6,20" />
+          </svg>
+        </button>
+        <button type="button" class="cp-btn" id="gm-next" aria-label="Next galaxy track">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+          </svg>
+        </button>
+      </div>
+      <div class="cp-info">
+        <div id="gm-title">08/12 · All system reboot</div>
+        <div id="gm-progress-wrap" title="Click to seek">
+          <div id="gm-progress-bar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="galaxy-score" aria-live="polite">SCORE 0000</div>
+  <button type="button" id="gm-mob-exit" aria-label="Redescendre sur l'échelle">▼ ÉCHELLE</button>
+  <div id="galaxy-mobile-hint" aria-hidden="true">GLISSE POUR VOLER · 🔥 POUR TIRER</div>
+  <div id="galaxy-mobile-controls" aria-label="Contrôles mobiles Galaxie">
+    <button type="button" class="gm-mob-btn" id="gm-mob-boost" aria-label="Accélérer (Turbo)">⚡ BOOST</button>
+    <button type="button" class="gm-mob-btn gm-mob-fire" id="gm-mob-fire" aria-label="Tirer un laser">🔥 TIR</button>
+  </div>
+
   <!-- Formulaire de Contact centré (s'ouvre au clic sur l'étoile Mail) -->
   <div id="contact-modal-backdrop" aria-hidden="true">
     <div id="contact-modal" role="dialog" aria-labelledby="cm-dialog-title">
@@ -2076,6 +3617,40 @@
     </div>
   </div>
 
+  <!-- Fiche Produit (Style Menu BD grand format) ouverte au clic sur un produit -->
+  <div id="shop-modal-backdrop" aria-hidden="true">
+    <div id="shop-modal" role="dialog" aria-labelledby="shop-dialog-title">
+      <div class="cm-header">
+        <div class="cm-title" id="shop-dialog-title">PRODUCT</div>
+        <button type="button" id="shop-close" aria-label="Close product details">✕</button>
+      </div>
+
+      <div class="sp-layout">
+        <div class="sp-img-frame" id="sp-img-frame">
+          <button type="button" id="sp-img-prev" class="sp-img-arrow"
+            aria-label="Image précédente">&#9664;&#xFE0E;</button>
+          <img id="sp-img" src="products/Vignette-knee.png" alt="We Don't Want To Knee">
+          <button type="button" id="sp-img-next" class="sp-img-arrow"
+            aria-label="Image suivante">&#9654;&#xFE0E;</button>
+          <div id="sp-img-counter" aria-live="polite">1 / 2</div>
+        </div>
+
+        <div class="sp-info-col">
+          <div class="sp-meta-row">
+            <span id="sp-category">WE DON'T WANT TO KNEE · MP3 + WAV</span>
+            <span id="sp-price">1 €</span>
+          </div>
+
+          <div id="sp-desc"></div>
+
+          <a id="sp-buy-btn" href="#stripe-checkout" rel="noopener noreferrer">
+            BUY — 1 € ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="speech-bubble"><img id="bubble-img" src="" alt=""></div>
 
   <div id="scene">
@@ -2092,7 +3667,7 @@
         <div>⚠️ <strong>Mode fichier local (file://) détecté</strong><br>YouTube bloque l'intégration vidéo (Erreur 153)
           lorsque le fichier est ouvert directement depuis le disque dur sans serveur HTTP. Testez via <em>Live Server
             (localhost)</em> ou sur <em>noiseladder.com</em>.</div>
-        <a id="file-protocol-yt-link" href="https://www.youtube.com/watch?v=p61Ol6S1MFk" target="_blank"
+        <a id="file-protocol-yt-link" href="https://www.youtube.com/watch?v=qzc1qIGHP44" target="_blank"
           rel="noopener">Ouvrir la vidéo sur YouTube ↗</a>
       </div>
       <div id="video-pause-icon">
@@ -2107,9 +3682,9 @@
     <canvas id="stars-canvas"></canvas>
     <div id="ground"></div>
     <div id="ufo-flyby"><img src="assets/ufo.png" alt=""></div>
-    <div id="ladder"></div>
-    <div id="noise-letters"></div>
+    <div id="ladder"><img id="ladder-end-cap" src="assets/ladder-begin.png" alt=""></div>
     <div id="ground-fg"></div>
+    <div id="noise-letters"></div>
     <div id="ufo-wrap">
       <div id="ufo-inner"><img id="ufo-img" src="assets/ufo.png" alt=""></div>
     </div>
@@ -2121,6 +3696,30 @@
         <div class="bio-col-text" id="bio-text-right"></div>
       </div>
     </div>
+
+    <!-- SECTION SHOP : Système Solaire en orbite désaxée avec perspective 3D -->
+    <div id="shop-solar-wrap">
+      <svg id="shop-orbit-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="shop-orbit-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#edd69c" stop-opacity="0.14" />
+            <stop offset="50%" stop-color="#edd69c" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#edd69c" stop-opacity="0.62" />
+          </linearGradient>
+        </defs>
+        <ellipse id="shop-orbit-ellipse" cx="50%" cy="50%" rx="280" ry="78" fill="none" stroke="url(#shop-orbit-grad)"
+          stroke-width="2" stroke-dasharray="7 9" />
+      </svg>
+      <div id="shop-sun"><img src="assets/sun.png" alt=""></div>
+      <div id="shop-planet-badge">DIGITAL TRACK · 1 €</div>
+      <button type="button" id="shop-nav-prev" class="shop-nav-arrow" aria-label="Produit précédent">
+        <span class="shop-arrow-glyph" aria-hidden="true">&#9664;&#xFE0E;</span>
+      </button>
+      <button type="button" id="shop-nav-next" class="shop-nav-arrow" aria-label="Produit suivant">
+        <span class="shop-arrow-glyph" aria-hidden="true">&#9654;&#xFE0E;</span>
+      </button>
+    </div>
+
     <div id="contact-stars"></div>
 
     <!-- Satellite playlist mobile -->
@@ -2138,6 +3737,22 @@
       <img id="playlist-sat-img" src="assets/satellite-body.png" alt="">
       <div id="playlist-panel-desktop">
         <div id="desktop-playlist"></div>
+      </div>
+    </div>
+
+    <!-- SECTION CACHÉE GALAXIE : Étoiles 3D Windows + Mini-jeu Tir Spatial + Vol Superman -->
+    <div id="galaxy-layer" aria-hidden="true">
+      <canvas id="galaxy-canvas"></canvas>
+      <div id="galaxy-exit-ladder" aria-hidden="true">
+        <img id="gal-exit-cap" src="assets/ladder-begin.png" alt="">
+        <div id="gal-exit-badge">▼ BIO</div>
+      </div>
+      <div id="galaxy-rocket">
+        <img id="gal-frame-jump1" class="gal-frame" src="assets/char-jump-1.png" alt="">
+        <img id="gal-frame-jump2" class="gal-frame" src="assets/char-jump-2.png" alt="">
+        <img id="gal-frame-superman1" class="gal-frame" src="assets/char-superman-1.png" alt="">
+        <img id="gal-frame-superman2" class="gal-frame" src="assets/char-superman-2.png" alt="">
+        <div id="gal-transform-flash"></div>
       </div>
     </div>
 
@@ -2171,21 +3786,23 @@
        - png  : image du nuage (cloud-1.png à cloud-9.png)
        - z    : profondeur d'empilement (entre 10 et 23, < 24 pour rester sous l'échelle)
        ═══════════════════════════════════════════════════════════════════════════ */
+    /* xPct = position horizontale à gauche de l'échelle (0 = bord gauche, 100 = juste avant l'échelle) */
     var CLOUD_CONFIG = [
-      { png: 'assets/cloud-1.png', mp3: 'assets/track-01.mp3', name: 'We want Moshiach now', w: 440, h: 245, side: 'left', vPos: 82, hOff: 90, pIn: 0.04, pFull: 0.10, pFadeOut: 0.34, pOut: 0.41, z: 22 },
-      { png: 'assets/cloud-2.png', mp3: 'assets/track-02.mp3', name: 'We like to book it', w: 390, h: 240, side: 'right', vPos: 82, hOff: 90, pIn: 0.05, pFull: 0.11, pFadeOut: 0.34, pOut: 0.41, z: 22 },
-      { png: 'assets/cloud-3.png', mp3: 'assets/track-03.mp3', name: 'Tarantula', w: 390, h: 195, side: 'left', vPos: 65, hOff: 15, pIn: 0.07, pFull: 0.13, pFadeOut: 0.35, pOut: 0.42, z: 18 },
-      { png: 'assets/cloud-4.png', mp3: 'assets/track-04.mp3', name: 'Rebbe core', w: 300, h: 170, side: 'right', vPos: 20, hOff: 15, pIn: 0.08, pFull: 0.14, pFadeOut: 0.35, pOut: 0.42, z: 16 },
-      { png: 'assets/cloud-5.png', mp3: 'assets/track-05.mp3', name: 'Degeneration', w: 390, h: 225, side: 'right', vPos: 62, hOff: 10, pIn: 0.09, pFull: 0.15, pFadeOut: 0.36, pOut: 0.42, z: 17 },
-      { png: 'assets/cloud-6.png', mp3: 'assets/track-06.mp3', name: 'Dark forest', w: 360, h: 195, side: 'right', vPos: 38, hOff: 190, pIn: 0.11, pFull: 0.17, pFadeOut: 0.36, pOut: 0.43, z: 15 },
-      { png: 'assets/cloud-7.png', mp3: 'assets/track-07.mp3', name: 'Total destruction', w: 310, h: 180, side: 'left', vPos: 42, hOff: 15, pIn: 0.13, pFull: 0.19, pFadeOut: 0.37, pOut: 0.43, z: 17 },
-      { png: 'assets/cloud-8.png', mp3: 'assets/track-08.mp3', name: 'All system reboot', w: 330, h: 185, side: 'left', vPos: 18, hOff: 60, pIn: 0.14, pFull: 0.20, pFadeOut: 0.37, pOut: 0.43, z: 19 },
-      { png: 'assets/cloud-9.png', mp3: 'assets/track-09.mp3', name: 'Dark ritual', w: 295, h: 168, side: 'left', vPos: 28, hOff: 205, pIn: 0.16, pFull: 0.22, pFadeOut: 0.38, pOut: 0.44, z: 21 },
-      { png: 'assets/cloud-1.png', mp3: 'assets/track-10.mp3', name: 'Ani le dodi', w: 340, h: 190, side: 'right', vPos: 50, hOff: 150, pIn: 0.17, pFull: 0.23, pFadeOut: 0.38, pOut: 0.44, z: 20 },
-      { png: 'assets/cloud-3.png', mp3: 'assets/track-11.mp3', name: 'Ilya face A', w: 320, h: 175, side: 'left', vPos: 54, hOff: 175, pIn: 0.18, pFull: 0.24, pFadeOut: 0.38, pOut: 0.44, z: 20 },
-      { png: 'assets/cloud-6.png', mp3: 'assets/track-12.mp3', name: 'Dark side of the chicken burn', w: 310, h: 170, side: 'right', vPos: 14, hOff: 170, pIn: 0.19, pFull: 0.25, pFadeOut: 0.39, pOut: 0.44, z: 22 }
+      { png: 'assets/cloud-1.png', mp3: 'assets/track-01.mp3', name: 'We want Moshiach now', w: 440, h: 245, xPct: 4, vPos: 68, pIn: 0.04, pFull: 0.10, pFadeOut: 0.34, pOut: 0.41, z: 22 },
+      { png: 'assets/cloud-2.png', mp3: 'assets/track-02.mp3', name: 'We like to book it', w: 390, h: 240, xPct: 96, vPos: 70, pIn: 0.05, pFull: 0.11, pFadeOut: 0.34, pOut: 0.41, z: 22 },
+      { png: 'assets/cloud-3.png', mp3: 'assets/track-03.mp3', name: 'Tarantula', w: 390, h: 195, xPct: 50, vPos: 72, pIn: 0.07, pFull: 0.13, pFadeOut: 0.35, pOut: 0.42, z: 18 },
+      { png: 'assets/cloud-4.png', mp3: 'assets/track-04.mp3', name: 'Rebbe core', w: 300, h: 170, xPct: 48, vPos: 16, pIn: 0.08, pFull: 0.14, pFadeOut: 0.35, pOut: 0.42, z: 16 },
+      { png: 'assets/cloud-5.png', mp3: 'assets/track-05.mp3', name: 'Degeneration', w: 390, h: 225, xPct: 76, vPos: 50, pIn: 0.09, pFull: 0.15, pFadeOut: 0.36, pOut: 0.42, z: 17 },
+      { png: 'assets/cloud-6.png', mp3: 'assets/track-06.mp3', name: 'Dark forest', w: 360, h: 195, xPct: 98, vPos: 28, pIn: 0.11, pFull: 0.17, pFadeOut: 0.36, pOut: 0.43, z: 15 },
+      { png: 'assets/cloud-7.png', mp3: 'assets/track-07.mp3', name: 'Total destruction', w: 310, h: 180, xPct: 24, vPos: 48, pIn: 0.13, pFull: 0.19, pFadeOut: 0.37, pOut: 0.43, z: 17 },
+      { png: 'assets/cloud-8.png', mp3: 'assets/track-08.mp3', name: 'All system reboot', w: 330, h: 185, xPct: 78, vPos: 14, pIn: 0.14, pFull: 0.20, pFadeOut: 0.37, pOut: 0.43, z: 19 },
+      { png: 'assets/cloud-9.png', mp3: 'assets/track-09.mp3', name: 'Dark ritual', w: 295, h: 168, xPct: 3, vPos: 34, pIn: 0.16, pFull: 0.22, pFadeOut: 0.38, pOut: 0.44, z: 21 },
+      { png: 'assets/cloud-1.png', mp3: 'assets/track-10.mp3', name: 'Ani le dodi', w: 340, h: 190, xPct: 54, vPos: 42, pIn: 0.17, pFull: 0.23, pFadeOut: 0.38, pOut: 0.44, z: 20 },
+      { png: 'assets/cloud-3.png', mp3: 'assets/track-11.mp3', name: 'Ilya face A', w: 320, h: 175, xPct: 34, vPos: 26, pIn: 0.18, pFull: 0.24, pFadeOut: 0.38, pOut: 0.44, z: 20 },
+      { png: 'assets/cloud-6.png', mp3: 'assets/track-12.mp3', name: 'Dark side of the chicken burn', w: 310, h: 170, xPct: 24, vPos: 64, pIn: 0.19, pFull: 0.25, pFadeOut: 0.39, pOut: 0.44, z: 22 }
     ];
     var CLOUD_EASE_IN = 3, CLOUD_EASE_OUT = 2;
+    var CLOUD_DRAG_THRESHOLD = 6; /* px avant de basculer du clic Play/Pause au déplacement à la souris (desktop) */
 
     var skyCanvas = document.getElementById('sky-canvas'), skyCtx = skyCanvas.getContext('2d');
     var SKY_ZONES = [
@@ -2268,15 +3885,16 @@
       [0.12, 'Low altitude'],
       [0.30, 'Clouds'],
       [0.45, 'High altitude'],
-      [0.62, 'Stratosphere'],
-      [0.80, 'Near space'],
-      [0.92, 'Deep space']
+      [0.60, 'Stratosphere'],
+      [0.71, 'Solar Shop'],
+      [0.83, 'Deep space'],
+      [0.935, 'Hyper Galaxy']
     ];
     function updateAltitude(p) {
       var el = document.getElementById('altitude'), lbl = ALT[0][1];
       for (var i = 0; i < ALT.length; i++) if (p >= ALT[i][0]) lbl = ALT[i][1];
       el.textContent = lbl;
-      el.style.opacity = (p < 0.05 || p > 0.97) ? 0 : 1;
+      el.style.opacity = (p < 0.05 || p > 0.955) ? 0 : 1;
     }
 
     /* ═══════════════════════════════════════════════════════════
@@ -2346,7 +3964,73 @@
     var CHAR_BOTTOM_OFFSET_DESKTOP = -150;
     var CHAR_BOTTOM_MOBILE_VW = 3.5; /* ← ajuste ici (ex: 2 pour baisser, 6 pour monter sur mobile) */
     var CHAR_BOTTOM_TABLET_PX = 110; /* ← ajuste ici la hauteur du perso sur tablette */
+    var CHAR_DRAG_VIEWPORT_SPAN = 0.42; /* fraction de hauteur d'écran pour parcourir tout le site (0% à 100%) */
+    var CHAR_DRAG_SPEED = 1.0;          /* multiplicateur de sensibilité du drag vertical du personnage */
     /* ▲ FIN */
+
+    var charDragState = null;
+    var charDragListenersReady = false;
+
+    function stopCharacterDrag() {
+      if (!charDragState) return;
+      var el = charDragState.el;
+      charDragState = null;
+      if (el) {
+        el.classList.remove('char-dragging');
+        el.style.transform = '';
+      }
+      document.body.classList.remove('char-drag-active');
+    }
+
+    function initCharacterDrag() {
+      var charEl = document.getElementById('character');
+      if (!charEl) return;
+      if (charDragListenersReady) return;
+      charDragListenersReady = true;
+
+      charEl.addEventListener('dragstart', function (e) {
+        e.preventDefault();
+      });
+
+      /* Sur desktop : maintenir le clic sur le personnage et le monter/descendre pour scroller le site */
+      charEl.addEventListener('mousedown', function (e) {
+        if (IS_MOBILE || e.button !== 0) return;
+        var scroller = document.getElementById('scroller');
+        var maxSc = scroller ? (scroller.offsetHeight - window.innerHeight) : 0;
+        if (maxSc <= 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        charDragState = {
+          el: charEl,
+          startY: e.clientY,
+          startScrollY: window.scrollY,
+          maxSc: maxSc
+        };
+        charEl.classList.add('char-dragging');
+        document.body.classList.add('char-drag-active');
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!charDragState || IS_MOBILE) return;
+        if (typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+          stopCharacterDrag();
+          return;
+        }
+        var dy = e.clientY - charDragState.startY;
+        var vh = Math.max(360, window.innerHeight);
+        var scrollPerPx = (charDragState.maxSc / (vh * CHAR_DRAG_VIEWPORT_SPAN)) * CHAR_DRAG_SPEED;
+        var nextScrollY = Math.max(0, Math.min(charDragState.maxSc, Math.round(charDragState.startScrollY + dy * scrollPerPx)));
+        var upLim = -Math.min(260, Math.round(vh * 0.34));
+        var visY = Math.max(upLim, Math.min(110, Math.round(dy * 0.55)));
+        charEl.style.transform = 'translateY(' + visY + 'px)';
+        if (nextScrollY !== window.scrollY) {
+          window.scrollTo({ top: nextScrollY, left: 0, behavior: 'instant' });
+        }
+      });
+
+      window.addEventListener('mouseup', stopCharacterDrag);
+      window.addEventListener('blur', stopCharacterDrag);
+    }
 
     function measureLayout() {
       /* Synchronise la hauteur réelle visible (évite que la barre Safari iOS cache le sol) */
@@ -2434,6 +4118,7 @@
         }
         OSC.sync();
         syncVideoSound();
+        if (typeof syncGalaxySound === 'function') syncGalaxySound();
       });
       SND.register(noiseAudio);
     }
@@ -2607,7 +4292,13 @@
       cancelCloudFade(targetItem);
 
       var cp = document.getElementById('cloud-player');
-      if (cp) cp.classList.add('visible');
+      if (cp) {
+        cp.classList.add('visible', 'cp-intro');
+        clearTimeout(cp._introTimer);
+        cp._introTimer = setTimeout(function () {
+          cp.classList.remove('cp-intro');
+        }, 3200);
+      }
 
       /* Si on reclique sur le même morceau déjà en cours de lecture -> Pause */
       if (toggleIfSame && targetIdx === activeCloudIdx && !targetItem.audio.paused) {
@@ -2817,6 +4508,85 @@
       }
     }
 
+    var activeCloudDrag = null;
+    var cloudDragListenersReady = false;
+
+    function clampCloudOffsets(item, vw, vh) {
+      var w = item.cfg.w, h = item.cfg.h;
+      var keepX = Math.min(120, Math.round(w * 0.4));
+      var keepY = Math.min(90, Math.round(h * 0.45));
+      var minX = -w + keepX, maxX = vw - keepX;
+      var minY = -h + keepY, maxY = vh - keepY;
+      var x = item.baseX + item.dragDx;
+      var y = item.baseY + item.dragDy;
+      if (x < minX) item.dragDx = minX - item.baseX;
+      else if (x > maxX) item.dragDx = maxX - item.baseX;
+      if (y < minY) item.dragDy = minY - item.baseY;
+      else if (y > maxY) item.dragDy = maxY - item.baseY;
+    }
+
+    function promoteCloudZ(targetItem) {
+      /* Garde tous les nuages dans la plage 15..23 (strictement sous l'échelle à z=24) */
+      cloudEls.forEach(function (other) {
+        if (other === targetItem) {
+          other.dragZ = 23;
+        } else {
+          var cur = typeof other.dragZ === 'number' ? other.dragZ : (other.cfg.z || 18);
+          other.dragZ = Math.max(15, cur - 1);
+        }
+        other.el.style.zIndex = String(other.dragZ);
+      });
+    }
+
+    function stopActiveCloudDrag() {
+      if (!activeCloudDrag) return;
+      var drag = activeCloudDrag;
+      activeCloudDrag = null;
+      drag.item.el.classList.remove('cloud-dragging');
+      document.body.classList.remove('cloud-drag-active');
+      if (drag.moved) {
+        drag.item.suppressClick = true;
+        clearTimeout(drag.item.suppressTimer);
+        drag.item.suppressTimer = setTimeout(function () {
+          drag.item.suppressClick = false;
+          drag.item.suppressTimer = null;
+        }, 80);
+      }
+    }
+
+    function initDesktopCloudDragListeners() {
+      if (cloudDragListenersReady) return;
+      cloudDragListenersReady = true;
+
+      window.addEventListener('mousemove', function (e) {
+        if (!activeCloudDrag || IS_MOBILE) return;
+        if (typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+          stopActiveCloudDrag();
+          return;
+        }
+        var item = activeCloudDrag.item;
+        var dx = e.clientX - activeCloudDrag.startX;
+        var dy = e.clientY - activeCloudDrag.startY;
+        if (!activeCloudDrag.moved && Math.hypot(dx, dy) >= CLOUD_DRAG_THRESHOLD) {
+          activeCloudDrag.moved = true;
+          item.suppressClick = true;
+          item.el.classList.add('cloud-dragging');
+          document.body.classList.add('cloud-drag-active');
+          promoteCloudZ(item);
+        }
+        if (activeCloudDrag.moved) {
+          item.dragDx = activeCloudDrag.startDragDx + dx;
+          item.dragDy = activeCloudDrag.startDragDy + dy;
+          clampCloudOffsets(item, window.innerWidth, window.innerHeight);
+          item.el.style.left = Math.round(item.baseX + item.dragDx) + 'px';
+          item.el.style.top = Math.round(item.baseY + item.dragDy) + 'px';
+        }
+      });
+
+      window.addEventListener('mouseup', stopActiveCloudDrag);
+      window.addEventListener('blur', stopActiveCloudDrag);
+    }
+
     function buildClouds() {
       var container = document.getElementById('clouds-container');
       container.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:18;';
@@ -2824,7 +4594,7 @@
       CLOUD_CONFIG.forEach(function (cfg, idx) {
         var el = document.createElement('div');
         el.className = 'music-cloud';
-        el.style.cssText = 'width:' + cfg.w + 'px;height:' + cfg.h + 'px;cursor:pointer;z-index:' + (cfg.z || 18) + ';';
+        el.style.cssText = 'width:' + cfg.w + 'px;height:' + cfg.h + 'px;z-index:' + (cfg.z || 18) + ';';
         var inner = document.createElement('div');
         inner.className = 'cloud-inner';
         var bg = document.createElement('img');
@@ -2862,13 +4632,52 @@
           playPng: PLAY_PNG,
           pausePng: PAUSE_PNG,
           candidates: buildAudioCandidatePaths(cfg, idx),
-          candidateIdx: 0
+          candidateIdx: 0,
+          baseX: 0,
+          baseY: 0,
+          dragDx: 0,
+          dragDy: 0,
+          dragZ: cfg.z || 18,
+          suppressClick: false,
+          suppressTimer: null
         };
         cloudEls.push(item);
 
-        /* Un seul écouteur de clic sur le conteneur .music-cloud couvre à la fois le nuage et son bouton Play */
+        el.addEventListener('dragstart', function (e) {
+          e.preventDefault();
+        });
+
+        /* Sur desktop : maintenir le clic gauche enfoncé pour déplacer le nuage librement à la souris */
+        el.addEventListener('mousedown', function (e) {
+          if (IS_MOBILE || e.button !== 0 || parseFloat(el.style.opacity || '0') <= 0.1) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (item.suppressTimer) {
+            clearTimeout(item.suppressTimer);
+            item.suppressTimer = null;
+          }
+          item.suppressClick = false;
+          activeCloudDrag = {
+            item: item,
+            startX: e.clientX,
+            startY: e.clientY,
+            startDragDx: item.dragDx,
+            startDragDy: item.dragDy,
+            moved: false
+          };
+        });
+
+        /* Un seul écouteur de clic sur .music-cloud (ignoré si l'utilisateur vient de déplacer le nuage) */
         el.addEventListener('click', function (e) {
           e.stopPropagation();
+          if (item.suppressClick) {
+            item.suppressClick = false;
+            if (item.suppressTimer) {
+              clearTimeout(item.suppressTimer);
+              item.suppressTimer = null;
+            }
+            return;
+          }
           playCloudByIndex(idx, true);
         });
 
@@ -2892,15 +4701,18 @@
         });
       });
 
+      initDesktopCloudDragListeners();
       initCloudPlayerControls();
     }
 
+    /* ▼ ZONE D'AJUSTEMENT MANUEL : BULLES BD SELON L'ALTITUDE */
     var BUBBLE_ZONES = [
       { pMin: 0.00, pMax: 0.02, png: 'assets/bubble-sit.png' },
       { pMin: 0.02, pMax: 0.44, png: 'assets/bubble-music.png' },
-      { pMin: 0.44, pMax: 0.62, png: 'assets/bubble-video.png' },
-      { pMin: 0.62, pMax: 0.85, png: 'assets/bubble-bio.png' },
-      { pMin: 0.85, pMax: 1.00, png: 'assets/bubble-contact.png' }
+      { pMin: 0.44, pMax: 0.58, png: 'assets/bubble-video.png' },
+      { pMin: 0.58, pMax: 0.71, png: 'assets/bubble-bio.png' },
+      { pMin: 0.71, pMax: 0.83, png: 'assets/bubble-shop.png' },
+      { pMin: 0.83, pMax: 0.905, png: 'assets/bubble-contact.png' }
     ];
     var BUBBLE_IDLE_MS = 600;
     var bubbleEl = document.getElementById('speech-bubble'), bubbleImg = document.getElementById('bubble-img');
@@ -2928,13 +4740,15 @@
     }
     function updateBubble(p, scrolling) {
       bubbleCurrentP = p;
-      if (scrolling) {
+      if (scrolling || p >= 0.905) {
         clearTimeout(bubbleTimer);
         if (bubbleShown) hideBubble();
         return;
       }
       clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(function () { showBubble(bubbleCurrentP); }, BUBBLE_IDLE_MS);
+      bubbleTimer = setTimeout(function () {
+        if (bubbleCurrentP < 0.905) showBubble(bubbleCurrentP);
+      }, BUBBLE_IDLE_MS);
     }
 
     var SAT_FRAMES = [
@@ -2946,6 +4760,7 @@
       'assets/satellite-body.png',
     ];
     var SAT_PLAYLIST = [
+      { id: 'qzc1qIGHP44', title: 'Live in Loftas 20 nov 26' },
       { id: 'zKmg6P5IaOQ', title: 'LIVE in ARITMIJA' },
       { id: 'p61Ol6S1MFk', title: 'ICRA#03' },
       { id: 'Fqnx4aSOGGY', title: 'ICRA#02' },
@@ -2954,7 +4769,7 @@
       { id: 'VaPSlNfSbrc', title: 'Dark freeze' }
     ];
 
-    var BIO_P_IN = 0.62, BIO_P_FULL = 0.69, BIO_P_FADE = 0.86, BIO_P_OUT = 0.94;
+    var BIO_P_IN = 0.58, BIO_P_FULL = 0.62, BIO_P_FADE = 0.67, BIO_P_OUT = 0.71;
     var BIO_TEXT_LEFT = [
       "After studying Fine Arts in Grenoble",
       "and discovering experimental music,",
@@ -2974,6 +4789,11 @@
       "in Hardtek and Hardcore,",
       "uniquely infusing them with traditional Jewish music."
     ].join('\n');
+    var BIO_TEXT_SINGLE = [
+      "After studying Fine Arts in Grenoble and discovering experimental music, I began producing Breakcore under the alias Antiset, performing across the French rave and festival scene. My live sets are a raw blend of analog synthesis and curated samples.",
+      "",
+      "In 2010, I moved to Vilnius, Lithuania, and rebranded as Noise Ladder, focusing on modular synthesis, harsh noise, and drone. Recently, I've returned to my roots in Hardtek and Hardcore, uniquely infusing them with traditional Jewish music."
+    ].join('\n');
     var BIO_TYPEWRITER_MS = 22;
     var ufoWrap = null, bioTextWrap = null, bioTextLeft = null, bioTextRight = null, bioActive = false, bioTyperLeft = null, bioTyperRight = null, bioTyperIdx = { l: 0, r: 0 };
 
@@ -2988,6 +4808,16 @@
       if (bioTyperLeft || bioTyperRight) return;
       bioTyperIdx.l = 0; bioTyperIdx.r = 0;
       bioTextLeft.textContent = ''; bioTextRight.textContent = '';
+      if (!IS_MOBILE) {
+        function typeSingle() {
+          if (bioTyperIdx.l < BIO_TEXT_SINGLE.length) {
+            bioTextLeft.textContent += BIO_TEXT_SINGLE[bioTyperIdx.l++];
+            bioTyperLeft = setTimeout(typeSingle, 14);
+          } else { bioTyperLeft = null; }
+        }
+        typeSingle();
+        return;
+      }
       function typeLeft() {
         if (bioTyperIdx.l < BIO_TEXT_LEFT.length) {
           bioTextLeft.textContent += BIO_TEXT_LEFT[bioTyperIdx.l++];
@@ -3055,9 +4885,11 @@
       /* 2. Entre MUSIC et VIDEO  : gauche → droite (penché à droite) */
       { pIn: 0.370, pOut: 0.445, dir: 'ltr', yVh: 22, tilt: 14 },
       /* 3. Entre VIDEO et BIO    : droite → gauche (penché à gauche) */
-      { pIn: 0.580, pOut: 0.650, dir: 'rtl', yVh: 24, tilt: -14 },
-      /* 4. Entre BIO et LINKS    : gauche → droite (penché à droite) */
-      { pIn: 0.840, pOut: 0.915, dir: 'ltr', yVh: 20, tilt: 14 }
+      { pIn: 0.550, pOut: 0.600, dir: 'rtl', yVh: 24, tilt: -14 },
+      /* 4. Entre BIO et SHOP     : gauche → droite (penché à droite) */
+      { pIn: 0.695, pOut: 0.740, dir: 'ltr', yVh: 22, tilt: 14 },
+      /* 5. Entre SHOP et LINKS   : droite → gauche (penché à gauche) */
+      { pIn: 0.810, pOut: 0.855, dir: 'rtl', yVh: 20, tilt: -14 }
     ];
     var ufoFlybyEl = null;
 
@@ -3101,13 +4933,14 @@
       ufoFlybyEl.style.transform = 'translate3d(' + Math.round(x) + 'px, ' + Math.round(y) + 'px, 0) rotate(' + activePass.tilt + 'deg)';
     }
 
-    var CONTACT_P_IN = 0.88, CONTACT_P_OUT = 1.00;
+    var CONTACT_P_IN = 0.83, CONTACT_P_FADE = 0.885, CONTACT_P_OUT = 0.905;
+    /* ▼ ZONE D'AJUSTEMENT MANUEL : ÉTOILES LINKS DESKTOP (x: 0..100, y: 0..100) */
     var CONTACT_STARS = [
-      { png: 'assets/star-facebook.png', bubble: 'assets/bubble-facebook.png', url: 'https://www.facebook.com/noiseladder', x: 28, y: 28, size: 0.85, dur: 3.2, delay: 0.0 },
-      { png: 'assets/star-youtube.png', bubble: 'assets/bubble-youtube.png', url: 'https://www.youtube.com/@noiseladder', x: 72, y: 18, size: 1.1, dur: 2.8, delay: 0.6 },
-      { png: 'assets/star-instagram.png', bubble: 'assets/bubble-instagram.png', url: 'https://www.instagram.com/noise_ladder', x: 66, y: 65, size: 1.2, dur: 2.5, delay: 0.3 },
-      { png: 'assets/star-mail.png', bubble: 'assets/bubble-mail.png', isMailModal: true, x: 82, y: 44, size: 1.5, dur: 4.0, delay: 0.8 },
-      { png: 'assets/star-soundcloud.png', bubble: 'assets/bubble-soundcloud.png', url: 'https://soundcloud.com/noiseladder', x: 24, y: 70, size: 1.5, dur: 3.5, delay: 1.5 },
+      { png: 'assets/star-facebook.png', bubble: 'assets/bubble-facebook.png', url: 'https://www.facebook.com/noiseladder', x: 22, y: 34, size: 0.95, dur: 3.2, delay: 0.0 },
+      { png: 'assets/star-youtube.png', bubble: 'assets/bubble-youtube.png', url: 'https://www.youtube.com/@noiseladder', x: 48, y: 22, size: 1.15, dur: 2.8, delay: 0.6 },
+      { png: 'assets/star-instagram.png', bubble: 'assets/bubble-instagram.png', url: 'https://www.instagram.com/noise_ladder', x: 58, y: 68, size: 1.2, dur: 2.5, delay: 0.3 },
+      { png: 'assets/star-mail.png', bubble: 'assets/bubble-mail.png', isMailModal: true, x: 70, y: 38, size: 1.4, dur: 4.0, delay: 0.8 },
+      { png: 'assets/star-soundcloud.png', bubble: 'assets/bubble-soundcloud.png', url: 'https://soundcloud.com/noiseladder', x: 26, y: 70, size: 1.4, dur: 3.5, delay: 1.5 },
     ];
     var contactWrap = null, contactBuilt = false, contactVisible = false;
 
@@ -3202,6 +5035,706 @@
       });
     }
 
+    /* ═══════════════════════════════════════════════════════════════════════════
+       ▼ ZONE D'AJUSTEMENT MANUEL : SHOP — SYSTÈME SOLAIRE EN ORBITE & PRODUITS
+       - SHOP_P_IN / FULL / FADE / OUT : altitude d'apparition du shop (0.00 à 1.00)
+       - SHOP_ORBIT_MS   : durée de rotation orbitale d'une planète à l'autre (ms)
+       - SHOP_STOP_MS    : durée d'arrêt au premier plan devant le soleil (ms)
+       - SHOP_MIN_SCALE  : taille minimale en perspective à l'arrière du soleil (0.42)
+       - SHOP_MAX_SCALE  : taille maximale au premier plan devant le soleil (1.04)
+       - SHOP_DIRECTION  : 'rtl' (devant gauche ← droite) ou 'ltr' (gauche → droite)
+       - SHOP_PRODUCTS   : liste de tes planètes et produits Stripe
+       ═══════════════════════════════════════════════════════════════════════════ */
+    var SHOP_P_IN = 0.71, SHOP_P_FULL = 0.74, SHOP_P_FADE = 0.80, SHOP_P_OUT = 0.83;
+    var SHOP_ORBIT_MS = 1250;
+    var SHOP_STOP_MS = 4200;
+    var SHOP_MIN_SCALE = 0.34;
+    var SHOP_MAX_SCALE = 1.15;
+    var SHOP_ARROWS_INTRO_MS = 2800;
+    var SHOP_BADGE_MOBILE_MS = 1900;
+    var SHOP_DIRECTION = 'rtl';
+
+    var SHOP_PRODUCTS = [
+      /* Produits en orbite autour du soleil :
+         - productImg : asset PNG qui tourne autour du soleil (ex: products/knee-planet.png)
+         - images     : photos affichées dans la grande fenêtre produit (avec flèches ◀ / ▶)
+         - stripeUrl  : optionnel — colle ici un Lien de paiement Stripe LIVE (https://buy.stripe.com/...)
+                        pour un fonctionnement 100% statique. Si laissé vide, le bouton ouvre automatiquement
+                        Stripe Checkout via /api/create-checkout-session (avec téléchargement sécurisé MP3 + WAV). */
+      {
+        id: 'we-dont-want-to-knee',
+        productImg: 'products/knee-planet.png',
+        images: ['products/Vignette-knee.png', 'products/knee-planet.png'],
+        title: 'DIGITAL TRACK',
+        price: '1 €',
+        amountInCents: 100,
+        category: "WE DON'T WANT TO KNEE · MP3 + WAV",
+        description: "We Don't Want To Knee — Noise Ladder. Téléchargement haute qualité inclus juste après paiement Stripe : fichier MP3 + master studio WAV.",
+        stripeUrl: ''
+      }
+    ];
+    /* ▲ FIN ZONE D'AJUSTEMENT MANUEL SHOP */
+
+    var shopSolarWrap = null, shopOrbitSvg = null, shopOrbitEllipse = null;
+    var shopPlanetBadge = null, shopNavPrev = null, shopNavNext = null;
+    var shopPlanetNodes = [];
+    var shopActive = false, shopModalOpen = false, shopPausedByHover = false;
+    var shopArrowsTimer = null, shopBadgeTimer = null, shopHoveredIdx = -1;
+    var shopModalImages = [], shopModalImgIdx = 0;
+    var shopCurrentIdx = 0, shopTargetIdx = 0;
+    var shopPhase = 'stopped'; /* 'orbiting' | 'stopped' */
+    var shopOrbitPos = 0, shopOrbitFrom = 0, shopOrbitTo = 0;
+    var shopOrbitStart = 0, shopOrbitDur = SHOP_ORBIT_MS;
+    var shopPhaseLastTick = 0, shopStopAccum = 0, shopRafId = null;
+    var shopWheelAccum = 0, shopLastSwipeTime = 0, shopSuppressNextClick = false;
+
+    function parseShopCssLen(raw, fallback) {
+      if (!raw) return fallback;
+      var s = raw.trim();
+      var num = parseFloat(s);
+      if (isNaN(num)) return fallback;
+      if (s.indexOf('vw') > -1) return (num / 100) * window.innerWidth;
+      if (s.indexOf('vh') > -1) return (num / 100) * window.innerHeight;
+      return num;
+    }
+
+    function getShopOrbitGeom() {
+      var st = getComputedStyle(document.documentElement);
+      var rx = parseShopCssLen(st.getPropertyValue('--shop-orbit-rx'), IS_MOBILE ? window.innerWidth * 0.23 : 280);
+      var ry = parseShopCssLen(st.getPropertyValue('--shop-orbit-ry'), IS_MOBILE ? window.innerWidth * 0.09 : 78);
+      var tiltDeg = parseFloat(st.getPropertyValue('--shop-orbit-tilt')) || -9;
+      return { rx: rx, ry: ry, tiltDeg: tiltDeg, tiltRad: tiltDeg * Math.PI / 180 };
+    }
+
+    function syncShopOrbitRing() {
+      if (!shopOrbitSvg || !shopOrbitEllipse) return;
+      var g = getShopOrbitGeom();
+      var w = Math.round(g.rx * 2 + 24);
+      var h = Math.round(g.ry * 2 + 24);
+      shopOrbitSvg.setAttribute('width', w);
+      shopOrbitSvg.setAttribute('height', h);
+      shopOrbitSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      shopOrbitSvg.style.width = w + 'px';
+      shopOrbitSvg.style.height = h + 'px';
+      shopOrbitEllipse.setAttribute('cx', w / 2);
+      shopOrbitEllipse.setAttribute('cy', h / 2);
+      shopOrbitEllipse.setAttribute('rx', g.rx);
+      shopOrbitEllipse.setAttribute('ry', g.ry);
+    }
+
+    function updateShopUIForIndex(idx) {
+      var item = SHOP_PRODUCTS[idx];
+      if (!item) return;
+      if (shopPlanetBadge) {
+        var prefix = SHOP_PRODUCTS.length > 1 ? ((idx + 1) + '/' + SHOP_PRODUCTS.length + ' · ') : '';
+        shopPlanetBadge.textContent = prefix + item.title.split(' // ')[0] + ' · ' + item.price;
+      }
+    }
+
+    function getProductImages(item) {
+      if (!item) return [];
+      if (Array.isArray(item.images) && item.images.length) return item.images;
+      return item.productImg ? [item.productImg] : [];
+    }
+
+    function renderShopModalImage() {
+      var imgEl = document.getElementById('sp-img');
+      var counterEl = document.getElementById('sp-img-counter');
+      var prevImgBtn = document.getElementById('sp-img-prev');
+      var nextImgBtn = document.getElementById('sp-img-next');
+      var total = shopModalImages.length;
+      var src = total ? shopModalImages[shopModalImgIdx % total] : '';
+
+      if (imgEl && src) {
+        imgEl.src = src;
+      }
+      if (counterEl) {
+        counterEl.textContent = (total ? (shopModalImgIdx + 1) : 0) + ' / ' + total;
+      }
+      var isSingle = total <= 1;
+      if (prevImgBtn) {
+        prevImgBtn.classList.toggle('is-single', isSingle);
+        prevImgBtn.setAttribute('aria-disabled', isSingle ? 'true' : 'false');
+      }
+      if (nextImgBtn) {
+        nextImgBtn.classList.toggle('is-single', isSingle);
+        nextImgBtn.setAttribute('aria-disabled', isSingle ? 'true' : 'false');
+      }
+    }
+
+    function stepShopModalImage(delta) {
+      var total = shopModalImages.length;
+      if (total <= 1) return;
+      shopModalImgIdx = ((shopModalImgIdx + delta) % total + total) % total;
+      renderShopModalImage();
+    }
+
+    function openShopModal(idx) {
+      var item = SHOP_PRODUCTS[typeof idx === 'number' ? idx : shopCurrentIdx];
+      if (!item) return;
+      var backdrop = document.getElementById('shop-modal-backdrop');
+      var titleEl = document.getElementById('shop-dialog-title');
+      var imgEl = document.getElementById('sp-img');
+      var catEl = document.getElementById('sp-category');
+      var priceEl = document.getElementById('sp-price');
+      var descEl = document.getElementById('sp-desc');
+      var buyBtn = document.getElementById('sp-buy-btn');
+
+      shopModalImages = getProductImages(item);
+      shopModalImgIdx = 0;
+
+      if (titleEl) titleEl.textContent = item.title;
+      if (imgEl) imgEl.alt = item.title;
+      renderShopModalImage();
+      if (catEl) catEl.textContent = item.category;
+      if (priceEl) priceEl.textContent = item.price;
+      if (descEl) descEl.textContent = item.description;
+      if (buyBtn) {
+        var hasDirectLink = !!(item.stripeUrl && item.stripeUrl.trim());
+        buyBtn.href = hasDirectLink ? item.stripeUrl.trim() : '#stripe-checkout';
+        buyBtn.dataset.productId = item.id;
+        buyBtn.dataset.directUrl = hasDirectLink ? item.stripeUrl.trim() : '';
+        buyBtn.textContent = 'BUY — ' + item.price + ' ↗';
+        buyBtn.style.pointerEvents = '';
+      }
+
+      if (backdrop) {
+        shopModalOpen = true;
+        backdrop.classList.add('open');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+    }
+
+    function closeShopModal() {
+      shopModalOpen = false;
+      var backdrop = document.getElementById('shop-modal-backdrop');
+      if (backdrop) {
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    function startOrbitTo(targetIdx, dirHint, durationMs) {
+      var n = Math.max(1, SHOP_PRODUCTS.length);
+      var curMod = ((shopOrbitPos % n) + n) % n;
+      var diff = ((targetIdx - curMod) % n + n) % n;
+      if (dirHint === 'auto') {
+        if (diff > n / 2) diff -= n;
+      } else if (dirHint === 'backward') {
+        if (diff > 0.01) diff -= n;
+        if (diff > -0.01) diff -= n;
+      } else {
+        if (diff < 0.01) diff += n;
+      }
+
+      shopTargetIdx = targetIdx;
+      shopOrbitFrom = shopOrbitPos;
+      shopOrbitTo = shopOrbitPos + diff;
+      shopOrbitDur = durationMs || SHOP_ORBIT_MS;
+      shopOrbitStart = performance.now();
+      shopPhase = 'orbiting';
+      shopPausedByHover = false;
+
+      hideShopBadge();
+      shopPlanetNodes.forEach(function (node) {
+        node.classList.remove('product-revealed');
+      });
+      updateShopUIForIndex(targetIdx);
+    }
+
+    function goShopPlanet(delta) {
+      if (!SHOP_PRODUCTS.length) return;
+      var n = SHOP_PRODUCTS.length;
+      var baseIdx = (shopPhase === 'orbiting') ? shopTargetIdx : shopCurrentIdx;
+      var nextIdx = (baseIdx + delta + n) % n;
+      startOrbitTo(nextIdx, delta >= 0 ? 'forward' : 'backward', Math.round(SHOP_ORBIT_MS * 0.85));
+    }
+
+    function renderShopOrbit(now) {
+      var n = SHOP_PRODUCTS.length;
+      if (!n || !shopPlanetNodes.length) return;
+      var g = getShopOrbitGeom();
+      var cosTilt = Math.cos(g.tiltRad);
+      var sinTilt = Math.sin(g.tiltRad);
+      var dirMul = (SHOP_DIRECTION === 'ltr') ? -1 : 1;
+      /* Orbite complète à 360° : toutes les planètes (10) restent visibles simultanément autour du soleil */
+      var slotStep = (2 * Math.PI) / n;
+
+      for (var i = 0; i < shopPlanetNodes.length; i++) {
+        var node = shopPlanetNodes[i];
+        var d = ((i - shopOrbitPos) % n + n) % n;
+        if (d > n / 2) d -= n;
+
+        var theta = (Math.PI / 2) - dirMul * d * slotStep;
+        var rawX = g.rx * Math.cos(theta);
+        var rawY = g.ry * Math.sin(theta);
+        var x = rawX * cosTilt - rawY * sinTilt;
+        var y = rawX * sinTilt + rawY * cosTilt;
+
+        var sinT = Math.sin(theta);
+        var depth = (sinT + 1) / 2;
+        /* Perspective orbitale : grandes planètes bien lisibles sur toute l'ellipse + zoom spotlight devant le soleil */
+        var baseScale = SHOP_MIN_SCALE + (0.60 - SHOP_MIN_SCALE) * Math.pow(depth, 1.15);
+        var frontBoost = Math.pow(Math.max(0, sinT), 12);
+        var sc = baseScale + (SHOP_MAX_SCALE - 0.60) * frontBoost;
+        var zIdx = sinT >= 0 ? (10 + Math.round(depth * 5)) : (1 + Math.round(depth * 3));
+        var bright = (0.64 + 0.36 * depth).toFixed(2);
+        var fade = 0.85 + 0.15 * depth;
+        var floatY = (shopPhase === 'stopped' && i === shopCurrentIdx) ? Math.sin(now * 0.0028) * 6 : 0;
+
+        node.style.visibility = 'visible';
+        node.style.opacity = fade.toFixed(3);
+        node.classList.add('planet-clickable');
+        node.style.zIndex = String(zIdx);
+        node.style.transform = 'translate3d(' + x.toFixed(1) + 'px, ' + (y + floatY).toFixed(1) + 'px, 0) scale(' + sc.toFixed(3) + ')';
+        node.style.filter = 'brightness(' + bright + ')';
+      }
+    }
+
+    function tickShopAnimation(now) {
+      if (!shopActive) return;
+      var n = Math.max(1, SHOP_PRODUCTS.length);
+
+      /* Produit unique : orbite continue fluide et majestueuse autour du soleil (se met en pause au survol / modale ouverte) */
+      if (n === 1) {
+        var dtSingle = Math.min(80, Math.max(0, now - (shopPhaseLastTick || now)));
+        shopPhaseLastTick = now;
+        shopCurrentIdx = 0;
+        if (!shopPausedByHover && !shopModalOpen) {
+          shopOrbitPos = (shopOrbitPos + dtSingle / 11000) % 1;
+        }
+        renderShopOrbit(now);
+        shopRafId = requestAnimationFrame(tickShopAnimation);
+        return;
+      }
+
+      if (shopPhase === 'orbiting') {
+        var t = Math.min(1, (now - shopOrbitStart) / Math.max(1, shopOrbitDur));
+        /* Ease-in-out cubic pour un glissement orbital fluide */
+        var eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        shopOrbitPos = shopOrbitFrom + (shopOrbitTo - shopOrbitFrom) * eased;
+
+        if (t >= 1) {
+          shopOrbitPos = ((shopOrbitTo % n) + n) % n;
+          shopCurrentIdx = shopTargetIdx;
+          shopPhase = 'stopped';
+          shopPhaseLastTick = now;
+          shopStopAccum = 0;
+          if (shopPlanetNodes[shopCurrentIdx]) {
+            shopPlanetNodes[shopCurrentIdx].classList.add('product-revealed');
+          }
+          if (isShopMobileMode()) {
+            flashShopBadgeMobile(SHOP_BADGE_MOBILE_MS);
+          } else if (shopHoveredIdx === shopCurrentIdx) {
+            shopPausedByHover = true;
+            showShopBadge();
+          } else {
+            hideShopBadge();
+          }
+        }
+      } else if (shopPhase === 'stopped') {
+        var dt = now - shopPhaseLastTick;
+        shopPhaseLastTick = now;
+        if (!shopPausedByHover && !shopModalOpen) {
+          shopStopAccum += dt;
+        }
+        if (shopStopAccum >= SHOP_STOP_MS) {
+          var nextIdx = (shopCurrentIdx + 1) % n;
+          startOrbitTo(nextIdx, 'forward', SHOP_ORBIT_MS);
+        }
+      }
+
+      renderShopOrbit(now);
+      shopRafId = requestAnimationFrame(tickShopAnimation);
+    }
+
+    function isShopMobileMode() {
+      return IS_MOBILE || (window.matchMedia && window.matchMedia('(hover: none)').matches);
+    }
+
+    function showShopBadge() {
+      clearTimeout(shopBadgeTimer);
+      shopBadgeTimer = null;
+      if (shopPlanetBadge) shopPlanetBadge.classList.add('badge-visible');
+    }
+
+    function hideShopBadge() {
+      clearTimeout(shopBadgeTimer);
+      shopBadgeTimer = null;
+      if (shopPlanetBadge) shopPlanetBadge.classList.remove('badge-visible');
+    }
+
+    function flashShopBadgeMobile(durationMs) {
+      if (!shopPlanetBadge) return;
+      clearTimeout(shopBadgeTimer);
+      shopPlanetBadge.classList.add('badge-visible');
+      shopBadgeTimer = setTimeout(function () {
+        if (shopPlanetBadge) shopPlanetBadge.classList.remove('badge-visible');
+      }, durationMs || SHOP_BADGE_MOBILE_MS);
+    }
+
+    function showShopArrowsBriefly(durationMs) {
+      if (!shopSolarWrap) return;
+      clearTimeout(shopArrowsTimer);
+      shopSolarWrap.classList.add('arrows-visible');
+      shopArrowsTimer = setTimeout(function () {
+        if (shopSolarWrap) shopSolarWrap.classList.remove('arrows-visible');
+      }, durationMs || SHOP_ARROWS_INTRO_MS);
+    }
+
+    function clearShopArrows() {
+      clearTimeout(shopArrowsTimer);
+      shopArrowsTimer = null;
+      if (shopSolarWrap) shopSolarWrap.classList.remove('arrows-visible');
+    }
+
+    function updateShop(p) {
+      if (!shopSolarWrap) return;
+      var op = 0;
+      if (p < SHOP_P_IN || p > SHOP_P_OUT) {
+        op = 0;
+      } else if (p < SHOP_P_FULL) {
+        op = (p - SHOP_P_IN) / (SHOP_P_FULL - SHOP_P_IN);
+      } else if (p <= SHOP_P_FADE) {
+        op = 1;
+      } else {
+        op = 1 - (p - SHOP_P_FADE) / (SHOP_P_OUT - SHOP_P_FADE);
+      }
+      shopSolarWrap.style.opacity = String(Math.max(0, Math.min(1, op)));
+
+      var inSection = (p >= SHOP_P_IN && p <= SHOP_P_OUT);
+      shopSolarWrap.classList.toggle('shop-active', inSection);
+
+      if (inSection && !shopActive) {
+        shopActive = true;
+        syncShopOrbitRing();
+        if (SHOP_PRODUCTS.length === 1) {
+          shopCurrentIdx = 0;
+          shopOrbitPos = 0.04;
+          shopPhase = 'stopped';
+          shopPhaseLastTick = performance.now();
+          if (shopPlanetNodes[0]) shopPlanetNodes[0].classList.add('product-revealed');
+          if (isShopMobileMode()) flashShopBadgeMobile(SHOP_BADGE_MOBILE_MS);
+          clearShopArrows();
+        } else {
+          shopOrbitPos = shopCurrentIdx - 0.85;
+          startOrbitTo(shopCurrentIdx, 'forward', 950);
+          showShopArrowsBriefly(SHOP_ARROWS_INTRO_MS);
+        }
+        cancelAnimationFrame(shopRafId);
+        shopRafId = requestAnimationFrame(tickShopAnimation);
+      } else if (!inSection && shopActive) {
+        shopActive = false;
+        shopHoveredIdx = -1;
+        shopPausedByHover = false;
+        clearShopArrows();
+        cancelAnimationFrame(shopRafId);
+        shopRafId = null;
+        hideShopBadge();
+        shopPlanetNodes.forEach(function (node) {
+          node.classList.remove('product-revealed');
+        });
+        closeShopModal();
+      }
+    }
+
+    function buildShopPlanets() {
+      if (!shopSolarWrap) return;
+      shopPlanetNodes.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+      shopPlanetNodes = [];
+
+      SHOP_PRODUCTS.forEach(function (item, idx) {
+        var node = document.createElement('div');
+        node.className = 'shop-planet-node planet-clickable';
+
+        var body = document.createElement('div');
+        body.className = 'shop-planet-body';
+        body.setAttribute('role', 'button');
+        body.setAttribute('tabindex', '0');
+        body.setAttribute('aria-label', item.title);
+
+        var imgs = getProductImages(item);
+        var prodImg = document.createElement('img');
+        prodImg.className = 'shop-planet-product-img';
+        prodImg.src = item.productImg || imgs[0];
+        prodImg.alt = item.title;
+
+        body.appendChild(prodImg);
+        node.appendChild(body);
+
+        body.addEventListener('mouseenter', function () {
+          shopHoveredIdx = idx;
+          if (!isShopMobileMode() && (SHOP_PRODUCTS.length === 1 || (idx === shopCurrentIdx && shopPhase === 'stopped'))) {
+            shopPausedByHover = true;
+            showShopBadge();
+          }
+        });
+        body.addEventListener('mouseleave', function () {
+          if (shopHoveredIdx === idx) shopHoveredIdx = -1;
+          shopPausedByHover = false;
+          if (!isShopMobileMode()) hideShopBadge();
+        });
+        body.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (shopSuppressNextClick) {
+            shopSuppressNextClick = false;
+            return;
+          }
+          if (!shopActive) return;
+          if (SHOP_PRODUCTS.length === 1 || (idx === shopCurrentIdx && shopPhase === 'stopped')) {
+            openShopModal(idx);
+          } else {
+            startOrbitTo(idx, 'auto', Math.round(SHOP_ORBIT_MS * 0.8));
+          }
+        });
+        body.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (!shopActive) return;
+            if (SHOP_PRODUCTS.length === 1 || (idx === shopCurrentIdx && shopPhase === 'stopped')) {
+              openShopModal(idx);
+            } else {
+              startOrbitTo(idx, 'auto', Math.round(SHOP_ORBIT_MS * 0.8));
+            }
+          }
+        });
+
+        shopSolarWrap.insertBefore(node, shopPlanetBadge);
+        shopPlanetNodes.push(node);
+      });
+    }
+
+    function initShopSection() {
+      shopSolarWrap = document.getElementById('shop-solar-wrap');
+      shopOrbitSvg = document.getElementById('shop-orbit-svg');
+      shopOrbitEllipse = document.getElementById('shop-orbit-ellipse');
+      shopPlanetBadge = document.getElementById('shop-planet-badge');
+      shopNavPrev = document.getElementById('shop-nav-prev');
+      shopNavNext = document.getElementById('shop-nav-next');
+
+      if (shopNavPrev) {
+        if (SHOP_PRODUCTS.length <= 1) shopNavPrev.style.display = 'none';
+        shopNavPrev.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!shopActive || shopModalOpen || SHOP_PRODUCTS.length <= 1) return;
+          goShopPlanet(-1);
+          showShopArrowsBriefly(2200);
+          if (e.detail > 0) this.blur();
+        });
+      }
+      if (shopNavNext) {
+        if (SHOP_PRODUCTS.length <= 1) shopNavNext.style.display = 'none';
+        shopNavNext.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!shopActive || shopModalOpen || SHOP_PRODUCTS.length <= 1) return;
+          goShopPlanet(1);
+          showShopArrowsBriefly(2200);
+          if (e.detail > 0) this.blur();
+        });
+      }
+
+      var buyBtnEl = document.getElementById('sp-buy-btn');
+      if (buyBtnEl) {
+        buyBtnEl.addEventListener('click', function (e) {
+          var directUrl = buyBtnEl.dataset.directUrl || '';
+          if (directUrl) return; /* Lien Stripe Payment Link direct */
+          e.preventDefault();
+          e.stopPropagation();
+          var productId = buyBtnEl.dataset.productId || (SHOP_PRODUCTS[0] && SHOP_PRODUCTS[0].id);
+          if (!productId) return;
+          var origLabel = buyBtnEl.textContent;
+          buyBtnEl.textContent = 'OPENING STRIPE...';
+          buyBtnEl.style.pointerEvents = 'none';
+          fetch('/api/create-checkout-session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId: productId })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (data && data.url) {
+                window.location.href = data.url;
+              } else {
+                buyBtnEl.textContent = origLabel;
+                buyBtnEl.style.pointerEvents = '';
+                alert('Erreur Stripe Checkout : ' + ((data && data.error) || 'impossible de créer la session.'));
+              }
+            })
+            .catch(function () {
+              buyBtnEl.textContent = origLabel;
+              buyBtnEl.style.pointerEvents = '';
+              alert('Serveur Stripe indisponible. Lance node server.js ou ajoute un Payment Link Stripe dans SHOP_PRODUCTS.');
+            });
+        });
+      }
+
+      var backdrop = document.getElementById('shop-modal-backdrop');
+      var closeBtn = document.getElementById('shop-close');
+      var imgPrevBtn = document.getElementById('sp-img-prev');
+      var imgNextBtn = document.getElementById('sp-img-next');
+      var imgFrame = document.getElementById('sp-img-frame');
+
+      if (imgPrevBtn) {
+        imgPrevBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          stepShopModalImage(-1);
+        });
+      }
+      if (imgNextBtn) {
+        imgNextBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          stepShopModalImage(1);
+        });
+      }
+      if (imgFrame) {
+        var modalTouchX = null;
+        imgFrame.addEventListener('touchstart', function (e) {
+          if (e.touches && e.touches.length === 1) modalTouchX = e.touches[0].clientX;
+        }, { passive: true });
+        imgFrame.addEventListener('touchend', function (e) {
+          if (modalTouchX === null || !e.changedTouches || !e.changedTouches.length) return;
+          var dx = e.changedTouches[0].clientX - modalTouchX;
+          modalTouchX = null;
+          if (Math.abs(dx) >= 32) stepShopModalImage(dx < 0 ? 1 : -1);
+        }, { passive: true });
+      }
+
+      buildShopPlanets();
+      syncShopOrbitRing();
+      updateShopUIForIndex(0);
+      renderShopOrbit(performance.now());
+
+      /* Navigation horizontale par scroll / trackpad (deltaX ou Shift+Molette) */
+      window.addEventListener('wheel', function (e) {
+        if (!shopActive || shopModalOpen) return;
+        var dx = e.deltaX;
+        var dy = e.deltaY;
+        var isShiftScroll = e.shiftKey && Math.abs(dy) > 3;
+        var isHorizWheel = Math.abs(dx) > Math.abs(dy) * 1.1 && Math.abs(dx) > 3;
+        if (!isHorizWheel && !isShiftScroll) {
+          shopWheelAccum = 0;
+          return;
+        }
+        e.preventDefault();
+        var moveX = isHorizWheel ? dx : dy;
+        var now = performance.now();
+        if (now - shopLastSwipeTime < 360) return;
+        shopWheelAccum += moveX;
+        if (Math.abs(shopWheelAccum) >= 35) {
+          goShopPlanet(shopWheelAccum > 0 ? 1 : -1);
+          shopWheelAccum = 0;
+          shopLastSwipeTime = now;
+        }
+      }, { passive: false });
+
+      /* Navigation horizontale tactile sur mobile / tablette (sans gêner le scroll vertical de l'échelle) */
+      var shopTouchStartX = null, shopTouchStartY = null, shopTouchLock = null, shopTouchHandled = false;
+      window.addEventListener('touchstart', function (e) {
+        if (!shopActive || shopModalOpen || !e.touches || e.touches.length !== 1) return;
+        shopTouchStartX = e.touches[0].clientX;
+        shopTouchStartY = e.touches[0].clientY;
+        shopTouchLock = null;
+        shopTouchHandled = false;
+      }, { passive: true });
+
+      window.addEventListener('touchmove', function (e) {
+        if (!shopActive || shopModalOpen || shopTouchStartX === null || !e.touches || e.touches.length !== 1) return;
+        var dx = e.touches[0].clientX - shopTouchStartX;
+        var dy = e.touches[0].clientY - shopTouchStartY;
+        if (!shopTouchLock && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+          shopTouchLock = (Math.abs(dx) > Math.abs(dy) * 1.15) ? 'h' : 'v';
+        }
+        if (shopTouchLock === 'h') {
+          e.preventDefault();
+          if (!shopTouchHandled && Math.abs(dx) >= 34) {
+            shopTouchHandled = true;
+            shopSuppressNextClick = true;
+            goShopPlanet(dx < 0 ? 1 : -1);
+            setTimeout(function () { shopSuppressNextClick = false; }, 160);
+          }
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchend', function () {
+        shopTouchStartX = null;
+        shopTouchStartY = null;
+        shopTouchLock = null;
+      }, { passive: true });
+      window.addEventListener('touchcancel', function () {
+        shopTouchStartX = null;
+        shopTouchStartY = null;
+        shopTouchLock = null;
+      }, { passive: true });
+
+      /* Glisser horizontal à la souris sur Desktop */
+      var shopMouseDownX = null, shopMouseDragged = false;
+      document.addEventListener('mousedown', function (e) {
+        if (!shopActive || shopModalOpen || e.button !== 0) return;
+        var target = e.target;
+        if (target && target.closest && (target.closest('#burger-nav') || target.closest('#mute-btn') || target.closest('#shop-modal') || target.closest('.shop-nav-arrow'))) return;
+        shopMouseDownX = e.clientX;
+        shopMouseDragged = false;
+      });
+      document.addEventListener('mousemove', function (e) {
+        if (shopMouseDownX === null || !shopActive || shopModalOpen) return;
+        var dx = e.clientX - shopMouseDownX;
+        if (!shopMouseDragged && Math.abs(dx) >= 38) {
+          shopMouseDragged = true;
+          shopSuppressNextClick = true;
+          goShopPlanet(dx < 0 ? 1 : -1);
+          setTimeout(function () { shopSuppressNextClick = false; }, 120);
+        }
+      });
+      document.addEventListener('mouseup', function () {
+        shopMouseDownX = null;
+        shopMouseDragged = false;
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          closeShopModal();
+        });
+      }
+
+      if (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) closeShopModal();
+        });
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && shopModalOpen) {
+          closeShopModal();
+          return;
+        }
+        if (shopModalOpen) {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepShopModalImage(1);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepShopModalImage(-1);
+          }
+          return;
+        }
+        if (shopActive && !shopModalOpen) {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            goShopPlanet(1);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            goShopPlanet(-1);
+          }
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        syncShopOrbitRing();
+        if (shopActive) renderShopOrbit(performance.now());
+      });
+    }
+
     function buildContactStars() {
       contactWrap = document.getElementById('contact-stars');
       CONTACT_STARS.forEach(function (cfg) {
@@ -3252,17 +5785,48 @@
       contactBuilt = true;
     }
 
+    function buildContactStarsDesktop() {
+      if (!contactWrap) return;
+      var stars = contactWrap.querySelectorAll('.contact-star');
+      stars.forEach(function (star, idx) {
+        var cfg = CONTACT_STARS[idx];
+        if (!cfg) return;
+        var sizePx = 'calc(var(--star-size) * ' + cfg.size + ')';
+        star.style.cssText = [
+          'left:' + cfg.x + '%;',
+          'right: auto;',
+          'top:' + cfg.y + '%;',
+          'width:' + sizePx + ';',
+          'height:' + sizePx + ';',
+          '--star-dur:' + cfg.dur + 's;',
+          '--star-delay:' + cfg.delay + 's;',
+          'margin-left: calc(' + sizePx + ' / -2);',
+          'margin-top: calc(' + sizePx + ' / -2);',
+        ].join('');
+      });
+    }
+
     function updateContact(p) {
       if (!contactWrap) contactWrap = document.getElementById('contact-stars');
       if (!contactWrap) return;
       if (!contactBuilt) buildContactStars();
-      if (p >= CONTACT_P_IN) {
-        var op = Math.min(1, (p - CONTACT_P_IN) / 0.04);
-        contactWrap.style.opacity = op;
-        if (!contactVisible) {
+      if (p >= CONTACT_P_IN && p <= CONTACT_P_OUT) {
+        var op = 1;
+        if (p < CONTACT_P_IN + 0.025) {
+          op = (p - CONTACT_P_IN) / 0.025;
+        } else if (p > CONTACT_P_FADE) {
+          op = Math.max(0, 1 - (p - CONTACT_P_FADE) / Math.max(0.001, CONTACT_P_OUT - CONTACT_P_FADE));
+        }
+        contactWrap.style.opacity = String(Math.max(0, Math.min(1, op)));
+        var vis = op > 0.08;
+        if (vis && !contactVisible) {
           contactVisible = true;
           contactWrap.classList.add('contact-visible');
           if (IS_MOBILE) buildContactStarsMobile();
+        } else if (!vis && contactVisible) {
+          contactVisible = false;
+          contactWrap.classList.remove('contact-visible');
+          closeContactModal();
         }
       } else {
         contactWrap.style.opacity = 0;
@@ -3329,10 +5893,10 @@
     // ══════════════════════════════════════════════════════════════
 
     /* ▼ ZONE D'AJUSTEMENT — timing section vidéo
-       Calibré entre la fin des nuages (0.44) et le début de la bio (0.62)
+       Calibré entre la fin des nuages (0.44) et le début de la bio (0.60)
        pour éviter toute superposition avec les nuages ou l'UFO ! */
     var VIDEO_P_IN = 0.44;   /* ← début section vidéo          */
-    var VIDEO_P_OUT = 0.61;  /* ← fin section vidéo            */
+    var VIDEO_P_OUT = 0.57;  /* ← fin section vidéo            */
     /* ▲ FIN */
 
     var PLAYLIST_SAT_DELAY = 1400; /* ← 1.4s après entrée dans la section vidéo */
@@ -3595,20 +6159,28 @@
 
     function updateClouds(p) {
       var vw = window.innerWidth, vh = window.innerHeight;
-      var ladderCx = vw / 2;
-      var ladderHW = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ladder-w')) || 100) / 2;
+      var st = getComputedStyle(document.documentElement);
+      var ladderW = parseFloat(st.getPropertyValue('--ladder-w')) || 100;
+      var ladderRight = parseFloat(st.getPropertyValue('--ladder-right')) || 105;
+      var ladderLeft = vw - ladderRight - ladderW;
+      var usableW = Math.max(420, ladderLeft - 40);
       cloudEls.forEach(function (item) {
         var cfg = item.cfg, el = item.el;
         var finalY = vh * (cfg.vPos / 100) - cfg.h / 2;
-        var finalX = cfg.side === 'left' ? ladderCx - ladderHW - cfg.hOff - cfg.w : ladderCx + ladderHW + cfg.hOff;
+        var pct = typeof cfg.xPct === 'number' ? cfg.xPct : 50;
+        var finalX = 20 + Math.max(0, usableW - cfg.w) * (pct / 100);
+        item.baseX = finalX;
+        item.baseY = finalY;
+        clampCloudOffsets(item, vw, vh);
         var tx = 0, op = 0;
         if (p < cfg.pIn) { tx = vw + cfg.w; op = 0; }
         else if (p <= cfg.pFull) { var t = 1 - Math.pow(1 - (p - cfg.pIn) / (cfg.pFull - cfg.pIn), CLOUD_EASE_IN); tx = (vw + cfg.w) * (1 - t); op = t; }
         else if (p < cfg.pFadeOut) { tx = 0; op = 1; }
         else if (p <= cfg.pOut) { var t2 = Math.pow((p - cfg.pFadeOut) / (cfg.pOut - cfg.pFadeOut), CLOUD_EASE_OUT); tx = -t2 * (vw + cfg.w); op = 1 - t2; }
         else { tx = -(vw + cfg.w); op = 0; }
-        el.style.left = finalX + 'px';
-        el.style.top = finalY + 'px';
+        if (op <= 0.1 && activeCloudDrag && activeCloudDrag.item === item) stopActiveCloudDrag();
+        el.style.left = Math.round(finalX + (item.dragDx || 0)) + 'px';
+        el.style.top = Math.round(finalY + (item.dragDy || 0)) + 'px';
         el.style.transform = 'translate(' + tx + 'px,0)';
         el.style.opacity = op;
         el.style.pointerEvents = op > 0.1 ? 'auto' : 'none';
@@ -3616,7 +6188,7 @@
       });
     }
 
-    var NL_W = 1073, NL_H = 151, currentTY = 0;
+    var currentTY = 0;
     var hitbox = document.getElementById('letters-hitbox');
     function positionHitbox() {
       if (IS_MOBILE) {
@@ -3625,15 +6197,27 @@
       }
       hitbox.style.display = 'block';
       var st = getComputedStyle(document.documentElement);
-      var nlX = st.getPropertyValue('--nl-x').trim();
-      var nlY = parseFloat(st.getPropertyValue('--nl-y')) || 170;
+      var nlX = st.getPropertyValue('--nl-x').trim() || '50%';
+      var nlY = parseFloat(st.getPropertyValue('--nl-y')) || 95;
+      var nlW = parseFloat(st.getPropertyValue('--nl-w')) || 544;
+      var nlH = parseFloat(st.getPropertyValue('--nl-h')) || 250;
       var gh = parseFloat(st.getPropertyValue('--ground-h')) || 519;
       var vw = window.innerWidth, vh = window.innerHeight;
-      var left = nlX === 'center' ? (vw - NL_W) / 2 : nlX.indexOf('%') > -1 ? parseFloat(nlX) / 100 * vw - NL_W / 2 : parseFloat(nlX);
+      var left;
+      if (nlX === 'center') {
+        left = (vw - nlW) / 2;
+      } else if (nlX.indexOf('%') > -1) {
+        /* Formule exacte de CSS background-position en % */
+        left = (vw - nlW) * (parseFloat(nlX) / 100);
+      } else if (nlX.indexOf('vw') > -1) {
+        left = (parseFloat(nlX) / 100) * vw;
+      } else {
+        left = parseFloat(nlX) || 0;
+      }
       hitbox.style.left = Math.round(left) + 'px';
       hitbox.style.top = Math.round((vh - gh) + nlY + currentTY) + 'px';
-      hitbox.style.width = NL_W + 'px';
-      hitbox.style.height = NL_H + 'px';
+      hitbox.style.width = nlW + 'px';
+      hitbox.style.height = nlH + 'px';
     }
 
     function initNoiseHover() {
@@ -3651,12 +6235,26 @@
          diminue-la pour arriver plus bas.
        ═══════════════════════════════════════════════════════════ */
     var MENU_SECTION_TARGETS = {
-      GROUND: 0.00, /* ← Tout en bas : retour au sol (Ground level) */
-      MUSIC: 0.26, /* ← Entre 0.23 et 0.32 : les 8 nuages sont 100% fixes au centre et le sol a disparu */
-      VIDEO: 0.52, /* ← Au milieu de la section vidéo (qui va de 0.44 à 0.61) */
-      BIO: 0.74, /* ← L'UFO est posé (0.69 à 0.86) et le texte bio s'écrit */
-      LINKS: 0.96  /* ← Tout en haut, toutes les étoiles contact sont affichées */
+      GROUND: 0.00,  /* ← Tout en bas : retour au sol (Ground level) */
+      MUSIC: 0.26,   /* ← Entre 0.23 et 0.32 : les nuages sont 100% fixes au centre et le sol a disparu */
+      VIDEO: 0.505,  /* ← Au milieu de la section vidéo (0.44 à 0.57) */
+      BIO: 0.645,    /* ← L'UFO est posé (0.62 à 0.67) et le texte bio s'écrit */
+      SHOP: 0.77,    /* ← Système Solaire : soleil + produits en orbite (0.71 à 0.83) */
+      LINKS: 0.865   /* ← Étoiles contact (la section Galaxie cachée est encore plus haut, hors menu) */
     };
+
+    var BURGER_INTRO_MS = 3200; /* durée d'apparition initiale du menu burger sur desktop avant fondu immersif */
+    var burgerIntroTimer = null;
+
+    function showBurgerIntro(durationMs) {
+      var nav = document.getElementById('burger-nav');
+      if (!nav) return;
+      clearTimeout(burgerIntroTimer);
+      nav.classList.add('burger-intro');
+      burgerIntroTimer = setTimeout(function () {
+        if (nav) nav.classList.remove('burger-intro');
+      }, durationMs || BURGER_INTRO_MS);
+    }
 
     function initBurgerMenu() {
       var nav = document.getElementById('burger-nav');
@@ -3673,6 +6271,7 @@
         e.stopPropagation();
         var isOpen = nav.classList.toggle('open');
         toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (e.detail > 0) this.blur();
       });
 
       links.forEach(function (btn) {
@@ -3683,10 +6282,15 @@
             ? MENU_SECTION_TARGETS[secKey]
             : parseFloat(btn.getAttribute('data-target-p'));
           if (!isNaN(targetP)) {
+            if (typeof cancelGalaxyBioScroll === 'function') cancelGalaxyBioScroll();
+            if (typeof galaxyActive !== 'undefined' && galaxyActive && typeof exitGalaxyMode === 'function') {
+              exitGalaxyMode();
+            }
             var maxSc = document.getElementById('scroller').offsetHeight - window.innerHeight;
             var targetY = Math.round(maxSc * (1 - targetP));
             window.scrollTo({ top: targetY, behavior: 'smooth' });
           }
+          if (e.detail > 0) this.blur();
           closeMenu();
         });
       });
@@ -3700,9 +6304,31 @@
     }
 
     var TILE_H = 200, SM = 8;
+    var LADDER_END_P_START = 0.905; /* ← début d'apparition de la fin de l'échelle (ladder-begin.png retourné) */
+    var LADDER_END_P_GONE = 0.955;  /* ← l'échelle disparaît complètement sous l'écran */
     var $ladder = document.getElementById('ladder');
+    var $ladderEndCap = document.getElementById('ladder-end-cap');
+
     function updateLadder(p) {
-      $ladder.style.backgroundPositionY = (p * TILE_H * SM) + 'px';
+      if (p < LADDER_END_P_START) {
+        $ladder.style.top = '0px';
+        $ladder.style.opacity = '1';
+        $ladder.style.visibility = 'visible';
+        $ladder.style.backgroundPositionY = (p * TILE_H * SM) + 'px';
+        if ($ladderEndCap) $ladderEndCap.style.display = 'none';
+      } else {
+        var endProg = Math.min(1, (p - LADDER_END_P_START) / Math.max(0.001, LADDER_END_P_GONE - LADDER_END_P_START));
+        var ladderW = $ladder.offsetWidth || 100;
+        var capH = ladderW * (200 / 67);
+        var dropDist = window.innerHeight + capH + 40;
+        var topPx = Math.round(endProg * dropDist);
+        $ladder.style.top = topPx + 'px';
+        $ladder.style.backgroundPositionY = '0px';
+        if ($ladderEndCap) $ladderEndCap.style.display = 'block';
+        var hideLadder = endProg >= 1;
+        $ladder.style.opacity = hideLadder ? '0' : '1';
+        $ladder.style.visibility = hideLadder ? 'hidden' : 'visible';
+      }
       /* Le sol reste parfaitement fixe à 0px tant que le personnage est assis (p <= SIT_THRESHOLD) */
       var prog = p <= SIT_THRESHOLD ? 0 : Math.min(1, (p - SIT_THRESHOLD) / 0.23);
       currentTY = prog * (window.innerHeight * 1.1);
@@ -3711,6 +6337,1442 @@
         if (e) e.style.transform = 'translateY(' + currentTY + 'px)';
       });
       positionHitbox();
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       ▼ ZONE D'AJUSTEMENT MANUEL : SECTION CACHÉE GALAXIE — MINI-JEU SUPERMAN (HORS MENU)
+       - GALAXY_P_IN / GALAXY_P_EXIT : altitude d'entrée / sortie de la galaxie
+       - GALAXY_LAUNCH_MS            : durée du saut vers la position de vol Superman (ms)
+       - GALAXY_STAR_COUNT           : nombre d'étoiles 3D façon économiseur Windows
+       - GALAXY_STAR_SPEED           : vitesse de croisière (accélère quand on scrolle !)
+       - GALAXY_FLYBY_MIN_MS / MAX   : fréquence d'apparition des objets spatiaux cibles (ms)
+       - GALAXY_PLAYER_INTRO_MS      : durée d'affichage initial du player haut-gauche sur desktop (ms)
+       - GALAXY_DEFAULT_TRACK_IDX    : index de la piste lancée par défaut (0 à 11 dans CLOUD_CONFIG)
+       - GALAXY_FRAME_ASSETS         : remplace ces PNG dans assets/ par tes propres animations
+       - GALAXY_TARGET_TYPES         : liste des objets spatiaux destructibles (remplace/ajoute tes PNG)
+       ═══════════════════════════════════════════════════════════════════════════ */
+    var GALAXY_P_IN = 0.935;
+    var GALAXY_P_EXIT = 0.922;
+    var GALAXY_LAUNCH_MS = 1050;
+    var GALAXY_LANDING_MS = 950;     /* durée de l'animation d'atterrissage sur le haut de l'échelle (ms) */
+    var GALAXY_BIO_DESCENT_MS = 1450;/* durée de la descente animée le long de l'échelle jusqu'à la BIO (ms) */
+    var GALAXY_EXIT_ZONE_X = 0.58;   /* seuil X (0..1) bas-droite pour faire réapparaître l'échelle */
+    var GALAXY_EXIT_ZONE_Y = 0.56;   /* seuil Y (0..1) bas-droite pour faire réapparaître l'échelle */
+    var GALAXY_STAR_COUNT = 340;
+    var GALAXY_STAR_SPEED = 0.52;
+    var GALAXY_FLYBY_MIN_MS = 1250;
+    var GALAXY_FLYBY_MAX_MS = 2500;
+    var GALAXY_MAX_TARGETS = 5;
+    var GALAXY_PLAYER_INTRO_MS = 2800;
+    var GALAXY_DEFAULT_TRACK_IDX = 7; /* 08/12 · All system reboot */
+    var GALAXY_FRAME_ASSETS = {
+      jump1: 'assets/char-jump-1.png',
+      jump2: 'assets/char-jump-2.png',
+      superman1: 'assets/char-superman-1.png',
+      superman2: 'assets/char-superman-2.png'
+    };
+    var GALAXY_TARGET_TYPES = [
+      { kind: 'ufo', src: 'assets/ufo.png', baseSize: 165, points: 100, speedMin: 0.21, speedMax: 0.30 },
+      { kind: 'satellite', src: 'assets/satellite-body.png', baseSize: 190, points: 100, speedMin: 0.19, speedMax: 0.27 },
+      { kind: 'asteroid', src: 'assets/asteroid01.png', baseSize: 135, points: 75, speedMin: 0.24, speedMax: 0.35 },
+      { kind: 'meteor', src: 'assets/space-meteor.png', baseSize: 155, points: 125, speedMin: 0.27, speedMax: 0.38 },
+      { kind: 'station', src: 'assets/space-station.png', baseSize: 185, points: 150, speedMin: 0.17, speedMax: 0.24 },
+      { kind: 'alienShip', src: 'assets/space-alien-ship.png', baseSize: 155, points: 150, speedMin: 0.23, speedMax: 0.33 },
+      { kind: 'boombox', src: 'assets/space-boombox.png', baseSize: 160, points: 200, speedMin: 0.20, speedMax: 0.28 }
+    ];
+    /* ▲ FIN ZONE D'AJUSTEMENT MANUEL GALAXIE */
+
+    var galaxyLayer = null, galaxyCanvas = null, galaxyCtx = null, galaxyRocket = null;
+    var galaxyFlash = null, galaxyMusicZone = null, galaxyScoreEl = null, galaxyMobHintEl = null;
+    var galaxyExitLadderEl = null, galaxyExitCapEl = null;
+    var galaxyActive = false, galaxyState = 'off'; /* 'off' | 'launching' | 'flying' | 'landing' */
+    var galaxyLaunchStart = 0, galaxyFlyingSince = 0, galaxyLastTick = 0, galaxyRafId = null;
+    var galaxyLadderReveal = 0, galaxyLandingStart = 0;
+    var galaxyLandingFromX = 0, galaxyLandingFromY = 0, galaxyLandingFromAngle = 0;
+    var galaxyLandingTargetX = 0, galaxyLandingTargetY = 0;
+    var galaxyExitingToBio = false, galaxyBioScrollRaf = null;
+    var galaxyViewW = window.innerWidth, galaxyViewH = window.innerHeight;
+    var galaxyLaunchOriginX = 0, galaxyLaunchOriginY = 0;
+    var galaxyPosX = 0, galaxyPosY = 0, galaxyTargetX = 0, galaxyTargetY = 0;
+    var galaxyBankAngle = 0, galaxyHasMouse = false, galaxyBurstDone = false;
+    var galaxyTurboBoost = 0, galaxyShootFlash = 0, galaxyShake = 0, galaxyLastShotAt = 0;
+    var galaxyScore = 0;
+    var galaxyStars = [], galaxyFlybys = [], galaxyProjectiles = [], galaxyExplosions = [], galaxySparks = [];
+    var galaxyNextFlybyAt = 0, galaxySpawnCounter = 0;
+    var galaxyTargetImgs = {};
+    var galaxyAudio = null, galaxyTrackIdx = GALAXY_DEFAULT_TRACK_IDX;
+    var galaxyCandidateIdx = 0, galaxyAudioFadeTimer = null, galaxyIntroTimer = null, galaxyMobHintTimer = null;
+    var galaxyPendingAutoplay = false, galaxyUserPaused = false, galaxySfxCtx = null;
+    var galaxyLastTouchAt = 0, galSteerTouchId = null;
+    var galaxyFireHeld = false, galaxyBoostHeld = false;
+
+    function isTouchControlMode() {
+      return IS_MOBILE
+        || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+        || (('ontouchstart' in window) && window.innerWidth <= TABLET_MAX_WIDTH);
+    }
+
+    function setGalaxyTouchLock(locked) {
+      document.documentElement.classList.toggle('galaxy-touch-lock', !!locked);
+      document.body.classList.toggle('galaxy-touch-lock', !!locked);
+    }
+
+    function getTouchThumbOffset() {
+      return Math.round(Math.min(74, Math.max(44, galaxyViewH * 0.085)));
+    }
+
+    function getGalaxySpriteSize() {
+      if (galaxyRocket && galaxyRocket.offsetHeight) return galaxyRocket.offsetHeight;
+      if (IS_MOBILE) return galaxyViewH <= 500 ? galaxyViewH * 0.30 : galaxyViewW * 0.40;
+      return 240;
+    }
+
+    function isGalaxyUiTarget(target) {
+      return !!(target && target.closest && (
+        target.closest('#burger-nav') ||
+        target.closest('#galaxy-music-zone') ||
+        target.closest('#mute-btn') ||
+        target.closest('#galaxy-mobile-controls') ||
+        target.closest('#gm-mob-exit')
+      ));
+    }
+
+    function setGalaxyFrame(frameId) {
+      ['gal-frame-jump1', 'gal-frame-jump2', 'gal-frame-superman1', 'gal-frame-superman2'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.toggle('active', id === frameId);
+      });
+    }
+
+    function updateGalaxyScoreUI() {
+      if (!galaxyScoreEl) return;
+      galaxyScoreEl.textContent = 'SCORE ' + String(galaxyScore).padStart(4, '0');
+    }
+
+    function unlockGalaxyAudioOnGesture() {
+      if (!galaxyActive) return;
+      if (!SND.isMuted()) {
+        try {
+          if (!galaxySfxCtx) galaxySfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (galaxySfxCtx.state === 'suspended') galaxySfxCtx.resume();
+        } catch (err) { }
+      }
+      if (galaxyPendingAutoplay && galaxyAudio && galaxyAudio.paused && !galaxyUserPaused && !SND.isMuted()) {
+        galaxyPendingAutoplay = false;
+        galaxyAudio.muted = false;
+        galaxyAudio.volume = 1;
+        galaxyAudio.play().then(function () {
+          unlockGlobalSoundIcon();
+          updateGalaxyPlayerUI();
+        }).catch(function () {
+          galaxyPendingAutoplay = true;
+        });
+      }
+    }
+
+    function syncGalaxySound() {
+      if (!galaxyAudio) return;
+      var muted = SND.isMuted();
+      galaxyAudio.muted = muted;
+      if (muted) {
+        galaxyAudio.pause();
+        updateGalaxyPlayerUI();
+        return;
+      }
+      try {
+        if (galaxySfxCtx && galaxySfxCtx.state === 'suspended') galaxySfxCtx.resume();
+      } catch (err) { }
+      if (galaxyActive && !galaxyUserPaused && galaxyAudio.paused) {
+        if (!galaxyAudio.src) {
+          playGalaxyTrack(galaxyTrackIdx, false);
+        } else {
+          galaxyAudio.volume = 1;
+          galaxyAudio.play().then(function () {
+            galaxyPendingAutoplay = false;
+            updateGalaxyPlayerUI();
+          }).catch(function () {
+            galaxyPendingAutoplay = true;
+          });
+        }
+      }
+    }
+
+    function playGalaxySfx(type) {
+      if (SND.isMuted()) return;
+      try {
+        if (!galaxySfxCtx) galaxySfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (galaxySfxCtx.state === 'suspended') galaxySfxCtx.resume();
+        var ac = galaxySfxCtx;
+        var now = ac.currentTime;
+        if (type === 'pew') {
+          var osc = ac.createOscillator();
+          var g = ac.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.12);
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === 'boom') {
+          var dur = 0.32;
+          var bufSize = Math.floor(ac.sampleRate * dur);
+          var buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+          var data = buf.getChannelData(0);
+          for (var i = 0; i < bufSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.8);
+          }
+          var noise = ac.createBufferSource();
+          noise.buffer = buf;
+          var filt = ac.createBiquadFilter();
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(900, now);
+          filt.frequency.exponentialRampToValueAtTime(95, now + dur);
+          var ng = ac.createGain();
+          ng.gain.setValueAtTime(0.24, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          noise.connect(filt);
+          filt.connect(ng);
+          ng.connect(ac.destination);
+          noise.start(now);
+          noise.stop(now + dur);
+        } else if (type === 'land') {
+          var lOsc = ac.createOscillator();
+          var lGain = ac.createGain();
+          lOsc.type = 'triangle';
+          lOsc.frequency.setValueAtTime(520, now);
+          lOsc.frequency.exponentialRampToValueAtTime(140, now + 0.42);
+          lGain.gain.setValueAtTime(0.14, now);
+          lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+          lOsc.connect(lGain);
+          lGain.connect(ac.destination);
+          lOsc.start(now);
+          lOsc.stop(now + 0.46);
+        }
+      } catch (err) { }
+    }
+
+    function updateGalaxyExitLadderVisual() {
+      if (!galaxyExitLadderEl) return;
+      var rev = Math.max(0, Math.min(1, galaxyLadderReveal));
+      var ease = 1 - Math.pow(1 - rev, 3);
+      var hiddenOffset = Math.round(Math.max(360, galaxyViewH * 0.55));
+      var ty = Math.round((1 - ease) * hiddenOffset);
+      galaxyExitLadderEl.style.transform = 'translate3d(0, ' + ty + 'px, 0)';
+      galaxyExitLadderEl.style.opacity = rev <= 0.01 ? '0' : String(Math.min(1, rev * 1.45));
+      galaxyExitLadderEl.setAttribute('aria-hidden', rev > 0.15 ? 'false' : 'true');
+    }
+
+    function getGalaxyExitLadderMetrics(W, H) {
+      var st = getComputedStyle(document.documentElement);
+      var ladderW = (galaxyExitLadderEl && galaxyExitLadderEl.offsetWidth)
+        || parseFloat(st.getPropertyValue('--ladder-w'))
+        || (IS_MOBILE ? W * 0.15 : 100);
+      var capRect = (galaxyExitCapEl && galaxyExitCapEl.getBoundingClientRect)
+        ? galaxyExitCapEl.getBoundingClientRect()
+        : { width: 0, height: 0, left: 0, top: 0 };
+      var hasRect = capRect && capRect.width > 10 && capRect.height > 10;
+      var centerX = hasRect
+        ? (capRect.left + capRect.width * 0.5)
+        : (W - (IS_MOBILE ? (W * 0.01 + ladderW * 0.5) : (105 + ladderW * 0.5)));
+      var topY = hasRect
+        ? capRect.top
+        : (H - (IS_MOBILE ? Math.max(175, W * 0.54) : 255));
+      return {
+        centerX: centerX,
+        topY: topY,
+        catchRx: Math.max(IS_MOBILE ? 68 : 78, ladderW * 0.85),
+        catchTopPad: IS_MOBILE ? 44 : 48
+      };
+    }
+
+    function cancelGalaxyBioScroll() {
+      if (galaxyBioScrollRaf !== null) {
+        cancelAnimationFrame(galaxyBioScrollRaf);
+        galaxyBioScrollRaf = null;
+      }
+      galaxyExitingToBio = false;
+    }
+
+    function animateScrollToTargetP(targetP, durationMs) {
+      cancelGalaxyBioScroll();
+      var scroller = document.getElementById('scroller');
+      var maxSc = scroller ? (scroller.offsetHeight - window.innerHeight) : 0;
+      if (maxSc <= 0) return;
+
+      var startY = window.scrollY;
+      var targetY = Math.round(maxSc * (1 - targetP));
+      var dist = targetY - startY;
+      var dur = Math.max(300, durationMs || GALAXY_BIO_DESCENT_MS);
+      var t0 = performance.now();
+      galaxyExitingToBio = true;
+
+      function step(now) {
+        if (!galaxyExitingToBio) return;
+        var t = Math.min(1, (now - t0) / dur);
+        var ease = t < 0.5 ? (4 * t * t * t) : (1 - Math.pow(-2 * t + 2, 3) / 2);
+        var curY = Math.round(startY + dist * ease);
+        window.scrollTo({ top: curY, left: 0, behavior: 'instant' });
+        onScroll();
+        if (t < 1) {
+          galaxyBioScrollRaf = requestAnimationFrame(step);
+        } else {
+          galaxyBioScrollRaf = null;
+          galaxyExitingToBio = false;
+          onScroll();
+        }
+      }
+      galaxyBioScrollRaf = requestAnimationFrame(step);
+    }
+
+    function startGalaxyReturnToBio(now, metrics) {
+      if (!galaxyActive || galaxyState === 'landing') return;
+      var W = galaxyViewW || window.innerWidth;
+      var H = galaxyViewH || window.innerHeight;
+      var m = metrics || getGalaxyExitLadderMetrics(W, H);
+      galaxyState = 'landing';
+      galaxyLandingStart = now || performance.now();
+      galaxyLadderReveal = 1;
+      updateGalaxyExitLadderVisual();
+      galaxyFireHeld = false;
+      galaxyBoostHeld = false;
+      galSteerTouchId = null;
+      galaxyTurboBoost = 0;
+
+      var fireBtn = document.getElementById('gm-mob-fire');
+      var boostBtn = document.getElementById('gm-mob-boost');
+      if (fireBtn) fireBtn.classList.remove('is-pressed');
+      if (boostBtn) boostBtn.classList.remove('is-pressed');
+
+      galaxyLandingFromX = galaxyPosX;
+      galaxyLandingFromY = galaxyPosY;
+      galaxyLandingFromAngle = galaxyBankAngle;
+      galaxyLandingTargetX = m.centerX;
+      galaxyLandingTargetY = Math.max(m.topY + 28, Math.min(H - 85, m.topY + 68));
+
+      if (galaxyFlash) {
+        galaxyFlash.classList.remove('bursting');
+        void galaxyFlash.offsetWidth;
+        galaxyFlash.classList.add('bursting');
+      }
+      playGalaxySfx('land');
+    }
+
+    function initGalaxyStars() {
+      galaxyStars = [];
+      var starCount = IS_MOBILE ? 180 : GALAXY_STAR_COUNT;
+      for (var i = 0; i < starCount; i++) {
+        galaxyStars.push({
+          x: (Math.random() - 0.5) * 2.4,
+          y: (Math.random() - 0.5) * 2.4,
+          z: Math.random() * 0.98 + 0.02,
+          pz: 1,
+          hue: Math.random() < 0.24 ? (190 + Math.random() * 110) : 0
+        });
+      }
+    }
+
+    function resizeGalaxyCanvas() {
+      if (!galaxyCanvas) return;
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      galaxyViewW = window.innerWidth;
+      galaxyViewH = (window.visualViewport && window.visualViewport.height)
+        ? Math.round(window.visualViewport.height)
+        : window.innerHeight;
+      galaxyCanvas.width = Math.round(galaxyViewW * dpr);
+      galaxyCanvas.height = Math.round(galaxyViewH * dpr);
+      if (galaxyCtx && galaxyCtx.setTransform) {
+        galaxyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    function spawnGalaxyFlyby(now) {
+      /* Alterne UFO / Satellite / nouveaux objets spatiaux pour un rythme de mini-jeu varié */
+      var def = GALAXY_TARGET_TYPES[galaxySpawnCounter % GALAXY_TARGET_TYPES.length];
+      if (galaxySpawnCounter >= GALAXY_TARGET_TYPES.length) {
+        def = GALAXY_TARGET_TYPES[Math.floor(Math.random() * GALAXY_TARGET_TYPES.length)];
+      }
+      galaxySpawnCounter++;
+      var angle = Math.random() * Math.PI * 2;
+      var rad = 0.08 + Math.random() * 0.34;
+      /* Garde les cibles bien centrées dans le champ visible sur mobile portrait étroit */
+      var aspectX = galaxyViewW < galaxyViewH ? 0.64 : 1.0;
+      galaxyFlybys.push({
+        kind: def.kind,
+        points: def.points,
+        x: Math.cos(angle) * rad * aspectX,
+        y: Math.sin(angle) * rad * 0.68,
+        z: 1.05,
+        speed: def.speedMin + Math.random() * (def.speedMax - def.speedMin),
+        baseSize: def.baseSize,
+        rot: (Math.random() - 0.5) * 0.45,
+        rotSpeed: (Math.random() - 0.5) * 0.55
+      });
+      galaxyNextFlybyAt = now + GALAXY_FLYBY_MIN_MS + Math.random() * (GALAXY_FLYBY_MAX_MS - GALAXY_FLYBY_MIN_MS);
+    }
+
+    function spawnGalaxyExplosion(sx, sy, points) {
+      var words = ['BOOM!', 'POW!', 'ZAP!', 'KRASH!'];
+      var label = words[Math.floor(Math.random() * words.length)] + ' +' + points;
+      var parts = [];
+      var palette = ['#ff3b00', '#ff8822', '#ffd84d', '#fff5cc', '#00e5ff', '#ff55cc'];
+      var partCount = IS_MOBILE ? 16 : 24;
+      for (var i = 0; i < partCount; i++) {
+        var a = (Math.PI * 2 * i) / partCount + (Math.random() - 0.5) * 0.3;
+        var spd = 90 + Math.random() * 240;
+        parts.push({
+          x: sx,
+          y: sy,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          r: 4 + Math.random() * 6.5,
+          col: palette[i % palette.length]
+        });
+      }
+      galaxyExplosions.push({
+        x: sx,
+        y: sy,
+        age: 0,
+        dur: 0.65,
+        label: label,
+        parts: parts
+      });
+      galaxyShake = IS_MOBILE ? 6 : 9;
+      galaxyScore += points;
+      updateGalaxyScoreUI();
+      playGalaxySfx('boom');
+    }
+
+    function fireGalaxyProjectile() {
+      if (!galaxyActive || galaxyState !== 'flying') return;
+      var now = performance.now();
+      if (now - galaxyLastShotAt < 140) return;
+      galaxyLastShotAt = now;
+
+      var W = galaxyViewW || window.innerWidth;
+      var H = galaxyViewH || window.innerHeight;
+      var vpX = W * 0.5 - (galaxyPosX - W * 0.5) * 0.18;
+      var vpY = H * 0.5 - (galaxyPosY - H * 0.5) * 0.14;
+      var focal = Math.min(W, H) * 0.82;
+      var startZ = 0.16;
+      /* Point de départ exact aux poings tendus de Superman (adapté portrait, paysage et desktop) */
+      var muzzleX = galaxyPosX;
+      var muzzleY = galaxyPosY - getGalaxySpriteSize() * 0.27;
+      var aimX = ((muzzleX - vpX) / focal) * startZ;
+      var aimY = ((muzzleY - vpY) / focal) * startZ;
+
+      galaxyProjectiles.push({
+        x: aimX,
+        y: aimY,
+        z: startZ,
+        pz: startZ,
+        speedZ: 1.55
+      });
+      galaxyShootFlash = 0.14;
+      playGalaxySfx('pew');
+    }
+
+    function updateGalaxyPlayerUI(suffix) {
+      var cfg = CLOUD_CONFIG[galaxyTrackIdx];
+      var titleEl = document.getElementById('gm-title');
+      var playIcon = document.getElementById('gm-play-icon');
+      var progBar = document.getElementById('gm-progress-bar');
+
+      if (titleEl && cfg) {
+        var numStr = String(galaxyTrackIdx + 1).padStart(2, '0') + '/' + String(CLOUD_CONFIG.length).padStart(2, '0');
+        titleEl.textContent = numStr + ' · ' + cfg.name.trim() + (suffix ? ' ' + suffix : '');
+      }
+      var isPlaying = galaxyAudio && !galaxyAudio.paused && !galaxyAudio.ended;
+      if (playIcon) {
+        playIcon.innerHTML = isPlaying
+          ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+          : '<polygon points="6,4 20,12 6,20"/>';
+      }
+      if (progBar && galaxyAudio) {
+        var pct = (galaxyAudio.duration && isFinite(galaxyAudio.duration))
+          ? (galaxyAudio.currentTime / galaxyAudio.duration) * 100
+          : 0;
+        progBar.style.width = pct + '%';
+      }
+    }
+
+    function stopGalaxyAudioFade() {
+      if (galaxyAudioFadeTimer) {
+        clearInterval(galaxyAudioFadeTimer);
+        galaxyAudioFadeTimer = null;
+      }
+    }
+
+    function playGalaxyTrack(idx, fromUserClick) {
+      if (!galaxyAudio || !CLOUD_CONFIG.length) return;
+      stopGalaxyAudioFade();
+      galaxyUserPaused = false;
+      galaxyTrackIdx = ((idx % CLOUD_CONFIG.length) + CLOUD_CONFIG.length) % CLOUD_CONFIG.length;
+      var cfg = CLOUD_CONFIG[galaxyTrackIdx];
+      var candidates = buildAudioCandidatePaths(cfg, galaxyTrackIdx);
+      galaxyCandidateIdx = 0;
+
+      if (fromUserClick) unlockGlobalSoundIcon();
+      galaxyAudio.volume = 1;
+      galaxyAudio.muted = SND.isMuted();
+      galaxyAudio.src = candidates[0];
+      galaxyAudio.load();
+      updateGalaxyPlayerUI();
+
+      var p = galaxyAudio.play();
+      if (p !== undefined) {
+        p.then(function () {
+          galaxyPendingAutoplay = false;
+          if (!SND.isMuted()) unlockGlobalSoundIcon();
+          updateGalaxyPlayerUI();
+        }).catch(function () {
+          if (fromUserClick) {
+            tryNextGalaxyCandidate(candidates);
+          } else {
+            galaxyPendingAutoplay = true;
+            updateGalaxyPlayerUI();
+          }
+        });
+      }
+    }
+
+    function tryNextGalaxyCandidate(candidates) {
+      galaxyCandidateIdx++;
+      if (galaxyCandidateIdx < candidates.length) {
+        galaxyAudio.src = candidates[galaxyCandidateIdx];
+        galaxyAudio.load();
+        galaxyAudio.play().then(function () {
+          updateGalaxyPlayerUI();
+        }).catch(function () {
+          tryNextGalaxyCandidate(candidates);
+        });
+      } else {
+        updateGalaxyPlayerUI();
+      }
+    }
+
+    function fadeOutGalaxyAudio() {
+      if (!galaxyAudio || galaxyAudio.paused) return;
+      stopGalaxyAudioFade();
+      var step = 0.12;
+      galaxyAudioFadeTimer = setInterval(function () {
+        if (!galaxyAudio || galaxyAudio.paused) {
+          stopGalaxyAudioFade();
+          return;
+        }
+        var nv = galaxyAudio.volume - step;
+        if (nv <= 0.04) {
+          stopGalaxyAudioFade();
+          galaxyAudio.pause();
+          galaxyAudio.volume = 1;
+          updateGalaxyPlayerUI();
+        } else {
+          galaxyAudio.volume = nv;
+        }
+      }, 35);
+    }
+
+    function showGalaxyMusicBarIntro() {
+      if (!galaxyMusicZone) return;
+      clearTimeout(galaxyIntroTimer);
+      galaxyMusicZone.classList.add('gm-active', 'gm-intro');
+      document.body.classList.add('in-galaxy', 'galaxy-hud-intro');
+      showBurgerIntro(GALAXY_PLAYER_INTRO_MS);
+      galaxyIntroTimer = setTimeout(function () {
+        if (galaxyMusicZone) galaxyMusicZone.classList.remove('gm-intro');
+        document.body.classList.remove('galaxy-hud-intro');
+      }, GALAXY_PLAYER_INTRO_MS);
+
+      if (galaxyMobHintEl && isTouchControlMode()) {
+        clearTimeout(galaxyMobHintTimer);
+        galaxyMobHintEl.classList.add('visible');
+        galaxyMobHintTimer = setTimeout(function () {
+          if (galaxyMobHintEl) galaxyMobHintEl.classList.remove('visible');
+        }, 3400);
+      }
+    }
+
+    function hideGalaxyMusicBar() {
+      clearTimeout(galaxyIntroTimer);
+      galaxyIntroTimer = null;
+      clearTimeout(galaxyMobHintTimer);
+      galaxyMobHintTimer = null;
+      clearTimeout(burgerIntroTimer);
+      burgerIntroTimer = null;
+      var navEl = document.getElementById('burger-nav');
+      if (navEl) navEl.classList.remove('burger-intro');
+      if (galaxyMobHintEl) galaxyMobHintEl.classList.remove('visible');
+      document.body.classList.remove('in-galaxy', 'galaxy-hud-intro', 'gm-hovered');
+      if (galaxyMusicZone) {
+        galaxyMusicZone.classList.remove('gm-active', 'gm-intro');
+      }
+    }
+
+    function renderGalaxyFrame(now) {
+      if (!galaxyActive) return;
+      var dt = Math.min(0.05, Math.max(0.001, (now - galaxyLastTick) / 1000));
+      galaxyLastTick = now;
+
+      var W = galaxyViewW || window.innerWidth;
+      var H = galaxyViewH || window.innerHeight;
+      var ctx = galaxyCtx;
+      var spriteSize = getGalaxySpriteSize();
+
+      /* Maintien du boost ou du tir rapide tactile sur mobile */
+      if (galaxyBoostHeld) {
+        galaxyTurboBoost = Math.min(3.8, Math.max(galaxyTurboBoost, 2.4) + dt * 2.2);
+      } else {
+        galaxyTurboBoost *= Math.pow(0.22, dt);
+        if (galaxyTurboBoost < 0.01) galaxyTurboBoost = 0;
+      }
+      if (galaxyFireHeld && galaxyState === 'flying' && now - galaxyLastShotAt >= 185) {
+        fireGalaxyProjectile();
+      }
+      if (galaxyShootFlash > 0) galaxyShootFlash = Math.max(0, galaxyShootFlash - dt);
+      if (galaxyShake > 0) galaxyShake = Math.max(0, galaxyShake - dt * 28);
+
+      /* 1. Phase de décollage (saut → position allongée Superman) puis vol libre souris/tactile */
+      var elapsed = now - galaxyLaunchStart;
+      var warpBoost = 1 + galaxyTurboBoost;
+      var scale = 1;
+
+      if (galaxyState === 'launching') {
+        var t = Math.min(1, elapsed / GALAXY_LAUNCH_MS);
+        var centerX = W * 0.5;
+        var centerY = H * 0.58;
+        var ease = 1 - Math.pow(1 - t, 3);
+        var jumpArc = Math.sin(Math.min(1, t * 1.35) * Math.PI) * -Math.min(140, H * 0.16);
+        galaxyPosX = galaxyLaunchOriginX + (centerX - galaxyLaunchOriginX) * ease;
+        galaxyPosY = galaxyLaunchOriginY + (centerY - galaxyLaunchOriginY) * ease + jumpArc;
+        warpBoost = 0.35 + t * 1.15;
+
+        if (t < 0.34) {
+          setGalaxyFrame('gal-frame-jump1');
+          galaxyBankAngle = -8;
+          scale = 1.0;
+        } else if (t < 0.72) {
+          setGalaxyFrame('gal-frame-jump2');
+          galaxyBankAngle = -12 * (1 - (t - 0.34) / 0.38);
+          scale = 1.04;
+        } else {
+          setGalaxyFrame('gal-frame-superman1');
+          galaxyBankAngle = 0;
+          scale = 1.06;
+          if (!galaxyBurstDone && galaxyFlash) {
+            galaxyBurstDone = true;
+            galaxyFlash.classList.remove('bursting');
+            void galaxyFlash.offsetWidth;
+            galaxyFlash.classList.add('bursting');
+          }
+        }
+
+        if (t >= 1) {
+          galaxyState = 'flying';
+          galaxyFlyingSince = now;
+          galaxyTargetX = centerX;
+          galaxyTargetY = centerY;
+        }
+      } else if (galaxyState === 'flying') {
+        var prevX = galaxyPosX;
+        var lerp = 1 - Math.pow(0.0014, dt);
+        var isCompactLandscape = H <= 500 && W <= 900;
+        var padX = IS_MOBILE ? Math.max(46, W * 0.12) : 95;
+        var padTop = isCompactLandscape ? 66 : (IS_MOBILE ? Math.max(108, W * 0.35) : 95);
+        var padBottom = isCompactLandscape ? 64 : (IS_MOBILE ? Math.max(82, W * 0.22) : 95);
+        var tx = Math.max(padX, Math.min(W - padX, galaxyTargetX));
+        var ty = Math.max(padTop, Math.min(Math.max(padTop + 20, H - padBottom), galaxyTargetY));
+        galaxyPosX += (tx - galaxyPosX) * lerp;
+        galaxyPosY += (ty - galaxyPosY) * lerp;
+        var vx = (galaxyPosX - prevX) / Math.max(0.008, dt);
+        var desiredBank = Math.max(-34, Math.min(34, vx * 0.042));
+        galaxyBankAngle += (desiredBank - galaxyBankAngle) * (1 - Math.pow(0.0008, dt));
+        setGalaxyFrame(Math.floor(now / 120) % 2 === 0 ? 'gal-frame-superman1' : 'gal-frame-superman2');
+        scale = 1 + Math.min(0.14, galaxyTurboBoost * 0.04) - galaxyShootFlash * 0.25;
+        warpBoost = 1.0 + galaxyTurboBoost + Math.min(0.4, Math.abs(vx) * 0.00025);
+
+        /* Zone bas-droite : fait réapparaître le haut de l'échelle, puis déclenche le retour animé vers BIO au contact */
+        var canRevealLadder = (now - galaxyFlyingSince) >= 750;
+        var inExitZone = canRevealLadder
+          && galaxyPosX >= W * GALAXY_EXIT_ZONE_X
+          && galaxyPosY >= H * GALAXY_EXIT_ZONE_Y;
+        if (inExitZone) {
+          galaxyLadderReveal = Math.min(1, galaxyLadderReveal + dt * 2.5);
+        } else {
+          galaxyLadderReveal = Math.max(0, galaxyLadderReveal - dt * 2.0);
+        }
+        updateGalaxyExitLadderVisual();
+
+        if (galaxyLadderReveal >= 0.62) {
+          var ladderMetrics = getGalaxyExitLadderMetrics(W, H);
+          if (Math.abs(galaxyPosX - ladderMetrics.centerX) <= ladderMetrics.catchRx
+            && galaxyPosY >= ladderMetrics.topY - ladderMetrics.catchTopPad) {
+            startGalaxyReturnToBio(now, ladderMetrics);
+          }
+        }
+
+        /* Étincelles d'énergie derrière les baskets en vol Superman (intensifiées en turbo) */
+        if (galaxyState === 'flying' && Math.random() < (0.55 + galaxyTurboBoost * 0.25)) {
+          var radA = galaxyBankAngle * Math.PI / 180;
+          var tailDist = spriteSize * 0.38;
+          galaxySparks.push({
+            x: galaxyPosX - Math.sin(radA) * tailDist + (Math.random() - 0.5) * (spriteSize * 0.18),
+            y: galaxyPosY + Math.cos(radA) * tailDist + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 35 - Math.sin(radA) * (80 + galaxyTurboBoost * 70),
+            vy: 85 + Math.random() * 110 + galaxyTurboBoost * 90,
+            life: 0.38 + Math.random() * 0.22,
+            maxLife: 0.6,
+            r: 2 + Math.random() * (2.5 + galaxyTurboBoost * 0.8),
+            turbo: galaxyTurboBoost > 0.6
+          });
+        }
+      } else if (galaxyState === 'landing') {
+        var lt = Math.min(1, (now - galaxyLandingStart) / GALAXY_LANDING_MS);
+        var lEase = lt < 0.5 ? (2 * lt * lt) : (1 - Math.pow(-2 * lt + 2, 2) / 2);
+        var hopArc = Math.sin(Math.min(1, lt * 1.4) * Math.PI) * -Math.min(70, H * 0.08);
+        var dropSlide = lt > 0.65 ? ((lt - 0.65) / 0.35) * Math.min(120, H * 0.14) : 0;
+        galaxyPosX = galaxyLandingFromX + (galaxyLandingTargetX - galaxyLandingFromX) * lEase;
+        galaxyPosY = galaxyLandingFromY + (galaxyLandingTargetY - galaxyLandingFromY) * lEase + hopArc + dropSlide;
+        galaxyBankAngle = galaxyLandingFromAngle * (1 - lEase);
+        scale = 1.04 - lt * 0.08;
+        warpBoost = Math.max(0.08, 0.75 * (1 - lt));
+        setGalaxyFrame(lt < 0.38 ? 'gal-frame-jump2' : 'gal-frame-jump1');
+
+        if (lt > 0.68 && galaxyLayer) {
+          galaxyLayer.style.opacity = String(Math.max(0, 1 - (lt - 0.68) / 0.32));
+        }
+
+        if (lt >= 1) {
+          galaxyExitingToBio = true;
+          exitGalaxyMode();
+          animateScrollToTargetP(MENU_SECTION_TARGETS.BIO, GALAXY_BIO_DESCENT_MS);
+          return;
+        }
+      }
+
+      var hoverBob = galaxyState === 'flying' ? Math.sin(now * 0.0042) * 6 : 0;
+      if (galaxyRocket) {
+        galaxyRocket.style.transform =
+          'translate3d(' + galaxyPosX.toFixed(1) + 'px, ' + (galaxyPosY + hoverBob).toFixed(1) + 'px, 0) ' +
+          'rotate(' + galaxyBankAngle.toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+      }
+
+      /* 2. Rendu Galaxie + Champ d'étoiles 3D façon économiseur d'écran Windows */
+      if (ctx) {
+        var shakeX = galaxyShake > 0 ? (Math.random() - 0.5) * galaxyShake * 2 : 0;
+        var shakeY = galaxyShake > 0 ? (Math.random() - 0.5) * galaxyShake * 2 : 0;
+        var vpX = W * 0.5 - (galaxyPosX - W * 0.5) * 0.18 + shakeX;
+        var vpY = H * 0.5 - (galaxyPosY - H * 0.5) * 0.14 + shakeY;
+        var focal = Math.min(W, H) * 0.82;
+
+        ctx.fillStyle = '#020208';
+        ctx.fillRect(0, 0, W, H);
+
+        /* Halo nébuleuse cosmique subtil au centre */
+        var neb = ctx.createRadialGradient(vpX, vpY, 0, vpX, vpY, Math.max(W, H) * 0.72);
+        neb.addColorStop(0, galaxyTurboBoost > 0.8 ? 'rgba(55, 80, 175, 0.44)' : 'rgba(72, 28, 128, 0.34)');
+        neb.addColorStop(0.38, 'rgba(20, 26, 76, 0.24)');
+        neb.addColorStop(0.75, 'rgba(6, 8, 26, 0.12)');
+        neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = neb;
+        ctx.fillRect(0, 0, W, H);
+
+        /* Étoiles 3D Windows (s'étirent fortement quand on accélère) */
+        var speed = GALAXY_STAR_SPEED * warpBoost;
+        ctx.lineCap = 'round';
+        for (var i = 0; i < galaxyStars.length; i++) {
+          var s = galaxyStars[i];
+          s.pz = s.z;
+          s.z -= speed * dt;
+          if (s.z <= 0.015) {
+            s.x = (Math.random() - 0.5) * 2.4;
+            s.y = (Math.random() - 0.5) * 2.4;
+            s.z = 0.95 + Math.random() * 0.05;
+            s.pz = s.z;
+          }
+          var sx = vpX + (s.x / s.z) * focal;
+          var sy = vpY + (s.y / s.z) * focal;
+          var px = vpX + (s.x / s.pz) * focal;
+          var py = vpY + (s.y / s.pz) * focal;
+
+          if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) {
+            s.x = (Math.random() - 0.5) * 2.4;
+            s.y = (Math.random() - 0.5) * 2.4;
+            s.z = 0.95 + Math.random() * 0.05;
+            s.pz = s.z;
+            continue;
+          }
+
+          var depth = Math.max(0, Math.min(1, 1 - s.z));
+          var alpha = Math.min(1, depth * 1.25);
+          var lw = 0.6 + depth * (2.5 + Math.min(2, galaxyTurboBoost * 0.45));
+          ctx.strokeStyle = s.hue
+            ? 'hsla(' + s.hue + ', 85%, 82%, ' + alpha.toFixed(2) + ')'
+            : 'rgba(248, 245, 255, ' + alpha.toFixed(2) + ')';
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+        }
+
+        /* 3. Cibles spatiales en 3D (UFO, Satellite, Astéroïde, Météore, Station, Alien, Boombox) */
+        if (galaxyState === 'flying' && now >= galaxyNextFlybyAt && galaxyFlybys.length < GALAXY_MAX_TARGETS) {
+          spawnGalaxyFlyby(now);
+        }
+        /* Trie du fond vers le devant (z décroissant) */
+        galaxyFlybys.sort(function (a, b) { return b.z - a.z; });
+        for (var f = galaxyFlybys.length - 1; f >= 0; f--) {
+          var obj = galaxyFlybys[f];
+          obj.z -= obj.speed * (1 + galaxyTurboBoost * 0.55) * dt;
+          obj.rot += obj.rotSpeed * dt;
+          if (obj.z <= 0.04) {
+            galaxyFlybys.splice(f, 1);
+            continue;
+          }
+          var ox = vpX + (obj.x / obj.z) * focal;
+          var oy = vpY + (obj.y / obj.z) * focal;
+          var img = galaxyTargetImgs[obj.kind];
+          if (!img || !img.complete || !img.naturalWidth) continue;
+
+          var drawW = (obj.baseSize / obj.z) * (IS_MOBILE ? 0.54 : 0.78);
+          var drawH = drawW * (img.naturalHeight / img.naturalWidth);
+          obj.screenX = ox;
+          obj.screenY = oy;
+          obj.drawW = drawW;
+          obj.drawH = drawH;
+
+          if (ox + drawW < -140 || ox - drawW > W + 140 || oy + drawH < -140 || oy - drawH > H + 140) {
+            galaxyFlybys.splice(f, 1);
+            continue;
+          }
+          var objAlpha = obj.z > 0.84 ? Math.max(0, (1.05 - obj.z) / 0.21) : 1;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, objAlpha);
+          ctx.translate(ox, oy);
+          ctx.rotate(obj.rot);
+          ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+          ctx.restore();
+        }
+
+        /* 4. Projectiles tirés par Superman + collisions avec les objets spatiaux */
+        var zTol = IS_MOBILE ? 0.17 : 0.14;
+        var hitScale = IS_MOBILE ? 0.64 : 0.56;
+        var hitMin = IS_MOBILE ? 48 : 44;
+        for (var pIdx = galaxyProjectiles.length - 1; pIdx >= 0; pIdx--) {
+          var pr = galaxyProjectiles[pIdx];
+          pr.pz = pr.z;
+          pr.z += pr.speedZ * dt;
+          if (pr.z >= 1.15) {
+            galaxyProjectiles.splice(pIdx, 1);
+            continue;
+          }
+          var psx = vpX + (pr.x / pr.z) * focal;
+          var psy = vpY + (pr.y / pr.z) * focal;
+          var ppx = vpX + (pr.x / pr.pz) * focal;
+          var ppy = vpY + (pr.y / pr.pz) * focal;
+
+          /* Vérification de collision 3D + hitbox écran tolérante (optimisée tactile sur mobile) */
+          var hit = false;
+          for (var tIdx = galaxyFlybys.length - 1; tIdx >= 0; tIdx--) {
+            var target = galaxyFlybys[tIdx];
+            if (typeof target.screenX !== 'number') continue;
+            var zMin = Math.min(pr.pz, pr.z) - zTol;
+            var zMax = Math.max(pr.pz, pr.z) + zTol;
+            if (target.z >= zMin && target.z <= zMax) {
+              var hitR = Math.max((target.drawW || 60) * hitScale, hitMin);
+              if (Math.hypot(psx - target.screenX, psy - target.screenY) <= hitR) {
+                spawnGalaxyExplosion(target.screenX, target.screenY, target.points || 100);
+                galaxyFlybys.splice(tIdx, 1);
+                galaxyProjectiles.splice(pIdx, 1);
+                hit = true;
+                break;
+              }
+            }
+          }
+          if (hit) continue;
+
+          /* Rendu du rayon laser BD lumineux en perspective */
+          var boltR = Math.max(2.5, (14 / pr.z) * 0.18);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(0, 229, 255, 0.85)';
+          ctx.lineWidth = boltR * 2.2;
+          ctx.beginPath();
+          ctx.moveTo(ppx, ppy);
+          ctx.lineTo(psx, psy);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fff9d6';
+          ctx.lineWidth = boltR * 0.9;
+          ctx.beginPath();
+          ctx.moveTo(ppx, ppy);
+          ctx.lineTo(psx, psy);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffd84d';
+          ctx.beginPath();
+          ctx.arc(psx, psy, boltR * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        /* 5. Explosions BD (onde de choc, éclats colorés et texte POW! / BOOM!) */
+        for (var eIdx = galaxyExplosions.length - 1; eIdx >= 0; eIdx--) {
+          var ex = galaxyExplosions[eIdx];
+          ex.age += dt;
+          if (ex.age >= ex.dur) {
+            galaxyExplosions.splice(eIdx, 1);
+            continue;
+          }
+          var ep = ex.age / ex.dur;
+          var inv = 1 - ep;
+
+          /* Onde de choc circulaire */
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 216, 77, ' + (inv * 0.9).toFixed(2) + ')';
+          ctx.lineWidth = 4 * inv + 1;
+          ctx.beginPath();
+          ctx.arc(ex.x, ex.y, 18 + ep * 120, 0, Math.PI * 2);
+          ctx.stroke();
+
+          /* Flash central initial */
+          if (ep < 0.3) {
+            ctx.fillStyle = 'rgba(255, 250, 210, ' + ((1 - ep / 0.3) * 0.9).toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(ex.x, ex.y, 44 * (1 - ep), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          /* Débris / étincelles */
+          for (var pi = 0; pi < ex.parts.length; pi++) {
+            var pt = ex.parts[pi];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.vx *= Math.pow(0.25, dt);
+            pt.vy *= Math.pow(0.25, dt);
+            ctx.globalAlpha = Math.max(0, inv);
+            ctx.fillStyle = '#16132b';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r * inv + 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = pt.col;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r * inv, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          /* Onomatopée BD flottante */
+          ctx.globalAlpha = Math.min(1, inv * 1.4);
+          ctx.font = (IS_MOBILE ? 'bold 21px' : 'bold 26px') + ' "Luckiest Guy", cursive, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#16132b';
+          ctx.strokeText(ex.label, ex.x, ex.y - 16 - ep * 48);
+          ctx.fillStyle = '#edd69c';
+          ctx.fillText(ex.label, ex.x, ex.y - 16 - ep * 48);
+          ctx.restore();
+        }
+
+        /* 6. Viseur discret + flash aux poings pendant le vol Superman */
+        if (galaxyState === 'flying') {
+          var aimScreenX = galaxyPosX;
+          var aimScreenY = galaxyPosY - spriteSize * 0.27;
+          var retX = vpX + (aimScreenX - vpX) * 0.42;
+          var retY = vpY + (aimScreenY - vpY) * 0.42;
+
+          ctx.save();
+          ctx.strokeStyle = galaxyShootFlash > 0 ? 'rgba(255, 216, 77, 0.9)' : 'rgba(237, 214, 156, 0.5)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(retX, retY, 14, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(retX - 20, retY); ctx.lineTo(retX - 8, retY);
+          ctx.moveTo(retX + 8, retY); ctx.lineTo(retX + 20, retY);
+          ctx.moveTo(retX, retY - 20); ctx.lineTo(retX, retY - 8);
+          ctx.moveTo(retX, retY + 8); ctx.lineTo(retX, retY + 20);
+          ctx.stroke();
+
+          if (galaxyShootFlash > 0) {
+            ctx.fillStyle = 'rgba(0, 229, 255, ' + (galaxyShootFlash / 0.14 * 0.85).toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(aimScreenX, aimScreenY, 20, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        /* 7. Particules d'énergie de vol */
+        for (var k = galaxySparks.length - 1; k >= 0; k--) {
+          var sp = galaxySparks[k];
+          sp.life -= dt;
+          if (sp.life <= 0) {
+            galaxySparks.splice(k, 1);
+            continue;
+          }
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          var sa = sp.life / sp.maxLife;
+          ctx.fillStyle = sp.turbo
+            ? 'rgba(0, 229, 255, ' + (sa * 0.9).toFixed(2) + ')'
+            : 'rgba(255, ' + Math.round(145 + sa * 95) + ', 65, ' + (sa * 0.85).toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r * sa, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      galaxyRafId = requestAnimationFrame(renderGalaxyFrame);
+    }
+
+    function enterGalaxyMode() {
+      if (galaxyActive || !galaxyLayer) return;
+      cancelGalaxyBioScroll();
+      galaxyActive = true;
+      galaxyState = 'launching';
+      galaxyBurstDone = false;
+      galaxyUserPaused = false;
+      galaxyFireHeld = false;
+      galaxyBoostHeld = false;
+      galSteerTouchId = null;
+      galaxyLadderReveal = 0;
+      galaxyFlyingSince = 0;
+      galaxyLaunchStart = performance.now();
+      galaxyLastTick = galaxyLaunchStart;
+      galaxyTurboBoost = 0;
+      galaxyShootFlash = 0;
+      galaxyShake = 0;
+      galaxyFlybys = [];
+      galaxyProjectiles = [];
+      galaxyExplosions = [];
+      galaxySparks = [];
+      galaxySpawnCounter = 0;
+      galaxyNextFlybyAt = galaxyLaunchStart + GALAXY_LAUNCH_MS + 700;
+
+      stopCharacterDrag();
+      resizeGalaxyCanvas();
+      updateGalaxyExitLadderVisual();
+      galaxyLayer.style.opacity = '';
+      var charEl = document.getElementById('character');
+      if (charEl) {
+        var r = charEl.getBoundingClientRect();
+        galaxyLaunchOriginX = r.width ? (r.left + r.width / 2) : (galaxyViewW * 0.8);
+        galaxyLaunchOriginY = r.height ? (r.top + r.height / 2) : (galaxyViewH * 0.65);
+        charEl.classList.add('char-in-galaxy');
+      } else {
+        galaxyLaunchOriginX = galaxyViewW * 0.8;
+        galaxyLaunchOriginY = galaxyViewH * 0.65;
+      }
+
+      galaxyPosX = galaxyLaunchOriginX;
+      galaxyPosY = galaxyLaunchOriginY;
+      if (!galaxyHasMouse || isTouchControlMode()) {
+        galaxyTargetX = galaxyViewW * 0.5;
+        galaxyTargetY = galaxyViewH * 0.58;
+      }
+
+      if (!galaxyStars.length) initGalaxyStars();
+      setGalaxyFrame('gal-frame-jump1');
+      galaxyLayer.classList.add('galaxy-active');
+      galaxyLayer.setAttribute('aria-hidden', 'false');
+      if (galaxyScoreEl) galaxyScoreEl.classList.add('visible');
+      updateGalaxyScoreUI();
+
+      /* Sur mobile/tablette tactile : verrouille le scroll tactile sur la zone de jeu et termine la montée tout en haut */
+      if (isTouchControlMode()) {
+        setGalaxyTouchLock(true);
+        if (window.scrollY > 4) {
+          try { window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+        }
+      }
+
+      showGalaxyMusicBarIntro();
+      playGalaxyTrack(galaxyTrackIdx, false);
+
+      cancelAnimationFrame(galaxyRafId);
+      galaxyRafId = requestAnimationFrame(renderGalaxyFrame);
+    }
+
+    function exitGalaxyMode() {
+      if (!galaxyActive) return;
+      galaxyActive = false;
+      galaxyState = 'off';
+      galaxyPendingAutoplay = false;
+      galaxyFireHeld = false;
+      galaxyBoostHeld = false;
+      galSteerTouchId = null;
+      galaxyTurboBoost = 0;
+      galaxyLadderReveal = 0;
+      updateGalaxyExitLadderVisual();
+      setGalaxyTouchLock(false);
+      cancelAnimationFrame(galaxyRafId);
+      galaxyRafId = null;
+
+      var fireBtn = document.getElementById('gm-mob-fire');
+      var boostBtn = document.getElementById('gm-mob-boost');
+      if (fireBtn) fireBtn.classList.remove('is-pressed');
+      if (boostBtn) boostBtn.classList.remove('is-pressed');
+
+      if (galaxyLayer) {
+        galaxyLayer.style.opacity = '';
+        galaxyLayer.classList.remove('galaxy-active');
+        galaxyLayer.setAttribute('aria-hidden', 'true');
+      }
+      if (galaxyScoreEl) galaxyScoreEl.classList.remove('visible');
+      if (galaxyFlash) galaxyFlash.classList.remove('bursting');
+      var charEl = document.getElementById('character');
+      if (charEl) charEl.classList.remove('char-in-galaxy');
+
+      hideGalaxyMusicBar();
+      fadeOutGalaxyAudio();
+    }
+
+    function updateGalaxy(p) {
+      if (galaxyExitingToBio) {
+        return;
+      }
+      if (p >= GALAXY_P_IN && !galaxyActive) {
+        enterGalaxyMode();
+      } else if (p < GALAXY_P_EXIT && galaxyActive) {
+        exitGalaxyMode();
+      }
+    }
+
+    function initGalaxySection() {
+      galaxyLayer = document.getElementById('galaxy-layer');
+      galaxyCanvas = document.getElementById('galaxy-canvas');
+      galaxyCtx = galaxyCanvas ? galaxyCanvas.getContext('2d') : null;
+      galaxyRocket = document.getElementById('galaxy-rocket');
+      galaxyFlash = document.getElementById('gal-transform-flash');
+      galaxyMusicZone = document.getElementById('galaxy-music-zone');
+      galaxyScoreEl = document.getElementById('galaxy-score');
+      galaxyMobHintEl = document.getElementById('galaxy-mobile-hint');
+      galaxyExitLadderEl = document.getElementById('galaxy-exit-ladder');
+      galaxyExitCapEl = document.getElementById('gal-exit-cap');
+
+      /* Applique les chemins configurables des frames saut + vol Superman */
+      var frameMap = [
+        ['gal-frame-jump1', GALAXY_FRAME_ASSETS.jump1],
+        ['gal-frame-jump2', GALAXY_FRAME_ASSETS.jump2],
+        ['gal-frame-superman1', GALAXY_FRAME_ASSETS.superman1],
+        ['gal-frame-superman2', GALAXY_FRAME_ASSETS.superman2]
+      ];
+      frameMap.forEach(function (pair) {
+        var img = document.getElementById(pair[0]);
+        if (img && pair[1]) img.src = pair[1];
+      });
+
+      /* Précharge tous les objets spatiaux cibles (UFO, Satellite, Astéroïde, Météore, Station, Alien, Boombox) */
+      GALAXY_TARGET_TYPES.forEach(function (def) {
+        var im = new Image();
+        im.src = def.src;
+        galaxyTargetImgs[def.kind] = im;
+      });
+
+      initGalaxyStars();
+      resizeGalaxyCanvas();
+
+      /* Audio dédié à la galaxie (synchronisé avec le bouton mute global SND) */
+      galaxyAudio = new Audio();
+      galaxyAudio.preload = 'auto';
+      SND.register(galaxyAudio);
+      galaxyAudio.addEventListener('playing', function () { updateGalaxyPlayerUI(); });
+      galaxyAudio.addEventListener('pause', function () { updateGalaxyPlayerUI(); });
+      galaxyAudio.addEventListener('timeupdate', function () { updateGalaxyPlayerUI(); });
+      galaxyAudio.addEventListener('ended', function () {
+        if (galaxyActive) playGalaxyTrack(galaxyTrackIdx + 1, false);
+      });
+
+      var gmPrev = document.getElementById('gm-prev');
+      var gmPlay = document.getElementById('gm-play');
+      var gmNext = document.getElementById('gm-next');
+      var gmProg = document.getElementById('gm-progress-wrap');
+      var gmMobFire = document.getElementById('gm-mob-fire');
+      var gmMobBoost = document.getElementById('gm-mob-boost');
+      var gmMobExit = document.getElementById('gm-mob-exit');
+
+      if (galaxyMusicZone) {
+        galaxyMusicZone.addEventListener('mouseenter', function () {
+          document.body.classList.add('gm-hovered');
+        });
+        galaxyMusicZone.addEventListener('mouseleave', function () {
+          document.body.classList.remove('gm-hovered');
+        });
+      }
+      var muteBtnEl = document.getElementById('mute-btn');
+      if (muteBtnEl) {
+        muteBtnEl.addEventListener('mouseenter', function () {
+          if (galaxyActive) document.body.classList.add('gm-hovered');
+        });
+        muteBtnEl.addEventListener('mouseleave', function () {
+          document.body.classList.remove('gm-hovered');
+        });
+      }
+
+      if (gmPrev) {
+        gmPrev.addEventListener('click', function (e) {
+          e.stopPropagation();
+          playGalaxyTrack(galaxyTrackIdx - 1, true);
+          if (e.detail > 0) this.blur();
+        });
+      }
+      if (gmNext) {
+        gmNext.addEventListener('click', function (e) {
+          e.stopPropagation();
+          playGalaxyTrack(galaxyTrackIdx + 1, true);
+          if (e.detail > 0) this.blur();
+        });
+      }
+      if (gmPlay) {
+        gmPlay.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!galaxyAudio) return;
+          unlockGlobalSoundIcon();
+          if (galaxyAudio.paused || !galaxyAudio.src) {
+            galaxyUserPaused = false;
+            if (!galaxyAudio.src) {
+              playGalaxyTrack(galaxyTrackIdx, true);
+            } else {
+              galaxyAudio.muted = SND.isMuted();
+              galaxyAudio.volume = 1;
+              galaxyAudio.play().then(function () {
+                galaxyPendingAutoplay = false;
+                updateGalaxyPlayerUI();
+              }).catch(function () { });
+            }
+          } else {
+            galaxyUserPaused = true;
+            galaxyAudio.pause();
+            updateGalaxyPlayerUI();
+          }
+          if (e.detail > 0) this.blur();
+        });
+      }
+      if (gmProg) {
+        var gmSeeking = false;
+        function applyGalaxySeek(clientX) {
+          if (!galaxyAudio || !galaxyAudio.duration || !isFinite(galaxyAudio.duration)) return;
+          var rect = gmProg.getBoundingClientRect();
+          var pct = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+          galaxyAudio.currentTime = pct * galaxyAudio.duration;
+          updateGalaxyPlayerUI();
+        }
+        gmProg.addEventListener('pointerdown', function (e) {
+          e.stopPropagation();
+          gmSeeking = true;
+          if (gmProg.setPointerCapture) {
+            try { gmProg.setPointerCapture(e.pointerId); } catch (err) { }
+          }
+          applyGalaxySeek(e.clientX);
+        });
+        gmProg.addEventListener('pointermove', function (e) {
+          if (!gmSeeking) return;
+          e.stopPropagation();
+          applyGalaxySeek(e.clientX);
+        });
+        function stopGmSeek(e) {
+          if (!gmSeeking) return;
+          gmSeeking = false;
+          if (gmProg.releasePointerCapture && e && e.pointerId !== undefined) {
+            try { gmProg.releasePointerCapture(e.pointerId); } catch (err) { }
+          }
+        }
+        gmProg.addEventListener('pointerup', stopGmSeek);
+        gmProg.addEventListener('pointercancel', stopGmSeek);
+      }
+
+      /* Boutons mobiles dédiés : TIR (tap ou maintien rafale), BOOST (hyper-vitesse) et ÉCHELLE (sortie) */
+      if (gmMobFire) {
+        function startMobFire(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          galaxyLastTouchAt = performance.now();
+          unlockGalaxyAudioOnGesture();
+          galaxyFireHeld = true;
+          gmMobFire.classList.add('is-pressed');
+          fireGalaxyProjectile();
+        }
+        function stopMobFire(e) {
+          if (e) e.stopPropagation();
+          galaxyFireHeld = false;
+          gmMobFire.classList.remove('is-pressed');
+        }
+        gmMobFire.addEventListener('touchstart', startMobFire, { passive: false });
+        gmMobFire.addEventListener('touchend', stopMobFire, { passive: true });
+        gmMobFire.addEventListener('touchcancel', stopMobFire, { passive: true });
+        gmMobFire.addEventListener('mousedown', function (e) {
+          if (performance.now() - galaxyLastTouchAt < 700) return;
+          startMobFire(e);
+        });
+        gmMobFire.addEventListener('mouseup', stopMobFire);
+        gmMobFire.addEventListener('mouseleave', stopMobFire);
+      }
+
+      if (gmMobBoost) {
+        function startMobBoost(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          galaxyLastTouchAt = performance.now();
+          unlockGalaxyAudioOnGesture();
+          galaxyBoostHeld = true;
+          gmMobBoost.classList.add('is-pressed');
+          galaxyTurboBoost = Math.min(3.8, galaxyTurboBoost + 1.4);
+        }
+        function stopMobBoost(e) {
+          if (e) e.stopPropagation();
+          galaxyBoostHeld = false;
+          gmMobBoost.classList.remove('is-pressed');
+        }
+        gmMobBoost.addEventListener('touchstart', startMobBoost, { passive: false });
+        gmMobBoost.addEventListener('touchend', stopMobBoost, { passive: true });
+        gmMobBoost.addEventListener('touchcancel', stopMobBoost, { passive: true });
+        gmMobBoost.addEventListener('mousedown', function (e) {
+          if (performance.now() - galaxyLastTouchAt < 700) return;
+          startMobBoost(e);
+        });
+        gmMobBoost.addEventListener('mouseup', stopMobBoost);
+        gmMobBoost.addEventListener('mouseleave', stopMobBoost);
+      }
+
+      if (gmMobExit) {
+        gmMobExit.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (galaxyActive && galaxyState === 'flying') {
+            startGalaxyReturnToBio(performance.now());
+          } else {
+            galaxyExitingToBio = true;
+            exitGalaxyMode();
+            animateScrollToTargetP(MENU_SECTION_TARGETS.BIO, GALAXY_BIO_DESCENT_MS);
+          }
+          if (e.detail > 0) this.blur();
+        });
+      }
+
+      /* Déblocage doux si l'autoplay audio/SFX a été bloqué avant le 1er geste utilisateur */
+      window.addEventListener('pointerdown', unlockGalaxyAudioOnGesture, { passive: true });
+      window.addEventListener('keydown', unlockGalaxyAudioOnGesture, { passive: true });
+
+      /* Accélération hyper-vitesse quand on scrolle vers le haut à la molette sur desktop */
+      window.addEventListener('wheel', function (e) {
+        if (galaxyExitingToBio) {
+          var scrollerEl = document.getElementById('scroller');
+          var maxS = scrollerEl ? (scrollerEl.offsetHeight - window.innerHeight) : 0;
+          var curP = maxS > 0 ? (1 - window.scrollY / maxS) : 0;
+          if (curP < GALAXY_P_EXIT) cancelGalaxyBioScroll();
+        }
+        if (!galaxyActive) return;
+        if (e.deltaY < 0) {
+          galaxyTurboBoost = Math.min(3.8, galaxyTurboBoost + Math.min(1.2, Math.abs(e.deltaY) * 0.015));
+        }
+      }, { passive: true });
+
+      /* Tir de projectile au clic gauche (ou barre Espace) sur desktop (ignoré après un événement tactile) */
+      window.addEventListener('mousedown', function (e) {
+        if (!galaxyActive || galaxyState !== 'flying' || e.button !== 0) return;
+        if (performance.now() - galaxyLastTouchAt < 700) return;
+        if (isGalaxyUiTarget(e.target)) return;
+        fireGalaxyProjectile();
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (galaxyActive && galaxyState === 'flying' && e.code === 'Space') {
+          e.preventDefault();
+          fireGalaxyProjectile();
+        }
+      });
+
+      /* Pilotage desktop à la souris */
+      window.addEventListener('mousemove', function (e) {
+        if (performance.now() - galaxyLastTouchAt < 700) return;
+        galaxyTargetX = e.clientX;
+        galaxyTargetY = e.clientY;
+        galaxyHasMouse = true;
+      }, { passive: true });
+
+      /* Pilotage mobile/tactile multi-touch :
+         - Glisser 1 doigt dirige Superman (avec décalage au-dessus du pouce, sans faire scroller la page)
+         - Taper brièvement OU taper un 2e doigt pendant le vol tire un laser immédiatement */
+      var galTouchStartY = null, galTouchStartX = null, galTouchMoved = false;
+      window.addEventListener('touchstart', function (e) {
+        if (galaxyExitingToBio && !galaxyActive) {
+          var scEl = document.getElementById('scroller');
+          var maxS = scEl ? (scEl.offsetHeight - window.innerHeight) : 0;
+          if (maxS > 0 && (1 - window.scrollY / maxS) < GALAXY_P_EXIT) cancelGalaxyBioScroll();
+        }
+        if (!galaxyActive || !e.changedTouches || !e.changedTouches.length) return;
+        galaxyLastTouchAt = performance.now();
+        unlockGalaxyAudioOnGesture();
+        if (isGalaxyUiTarget(e.target)) return;
+
+        setGalaxyTouchLock(true);
+        e.preventDefault();
+
+        var thumbOff = getTouchThumbOffset();
+        for (var i = 0; i < e.changedTouches.length; i++) {
+          var t = e.changedTouches[i];
+          if (galSteerTouchId === null) {
+            galSteerTouchId = t.identifier;
+            galTouchStartX = t.clientX;
+            galTouchStartY = t.clientY;
+            galTouchMoved = false;
+            galaxyTargetX = t.clientX;
+            galaxyTargetY = t.clientY - thumbOff;
+            galaxyHasMouse = true;
+          } else if (galaxyState === 'flying') {
+            /* 2e doigt posé pendant le pilotage = tir instantané sans lâcher le pouce ! */
+            fireGalaxyProjectile();
+          }
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchmove', function (e) {
+        if (!galaxyActive || galSteerTouchId === null || !e.touches) return;
+        for (var i = 0; i < e.touches.length; i++) {
+          var t = e.touches[i];
+          if (t.identifier === galSteerTouchId) {
+            e.preventDefault();
+            if (galTouchStartX !== null && Math.hypot(t.clientX - galTouchStartX, t.clientY - galTouchStartY) > 12) {
+              galTouchMoved = true;
+            }
+            galaxyTargetX = t.clientX;
+            galaxyTargetY = t.clientY - getTouchThumbOffset();
+            galaxyHasMouse = true;
+            break;
+          }
+        }
+      }, { passive: false });
+
+      function handleGalaxyTouchEnd(e, isCancel) {
+        if (!e.changedTouches) return;
+        galaxyLastTouchAt = performance.now();
+        if (galaxyActive) unlockGalaxyAudioOnGesture();
+        if (galSteerTouchId === null) return;
+        for (var i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === galSteerTouchId) {
+            if (!isCancel && galaxyActive && galaxyState === 'flying' && !galTouchMoved) {
+              fireGalaxyProjectile();
+            }
+            galSteerTouchId = null;
+            galTouchStartX = null;
+            galTouchStartY = null;
+            break;
+          }
+        }
+      }
+
+      window.addEventListener('touchend', function (e) { handleGalaxyTouchEnd(e, false); }, { passive: true });
+      window.addEventListener('touchcancel', function (e) { handleGalaxyTouchEnd(e, true); }, { passive: true });
+
+      window.addEventListener('resize', resizeGalaxyCanvas);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', function () {
+          document.documentElement.style.setProperty('--app-h', Math.round(window.visualViewport.height) + 'px');
+          resizeGalaxyCanvas();
+        });
+      }
+      updateGalaxyPlayerUI();
+      updateGalaxyScoreUI();
     }
 
     var $prog = document.getElementById('progress');
@@ -3736,7 +7798,7 @@
         updateBubble(p, false);
       }, OSC_STOP_DELAY);
 
-      OSC.update(p, true);
+      OSC.update(p, p < GALAXY_P_IN);
       updateBubble(p, true);
       drawSky(p);
       updateStars(p);
@@ -3753,7 +7815,9 @@
       updateCloudPlayerSectionVisibility(p);
       updateVideoSection(p);
       updateBio(p);
+      updateShop(p);
       updateContact(p);
+      updateGalaxy(p);
     }
 
     function jumpToGroundStart() {
@@ -3774,7 +7838,10 @@
       initBio();
       initMuteBtn();
       initBurgerMenu();
+      initCharacterDrag();
       initContactModal();
+      initShopSection();
+      initGalaxySection();
       initNoiseHover();
       positionHitbox();
       showFrame('char-sit');
@@ -3793,7 +7860,7 @@
       var wasMobile = IS_MOBILE;
       IS_MOBILE = window.innerWidth <= MOBILE_BREAKPOINT;
       IS_TABLET = !IS_MOBILE && (window.innerWidth <= TABLET_MAX_WIDTH || window.innerHeight >= 1000);
-      // Si on bascule entre desktop et mobile dans les DevTools, réinitialise les satellites playlist
+      // Si on bascule entre desktop et mobile dans les DevTools, réinitialise les satellites, bio et étoiles
       if (wasMobile !== IS_MOBILE) {
         hideBothPlaylistSats();
         if (videoActive) {
@@ -3801,6 +7868,16 @@
             if (videoActive) showPlaylistSat(true);
           }, 300);
         }
+        if (bioActive) {
+          stopTypewriter();
+          startTypewriter();
+        }
+        if (contactBuilt) {
+          if (IS_MOBILE) buildContactStarsMobile();
+          else buildContactStarsDesktop();
+        }
+        initGalaxyStars();
+        if (galaxyActive) setGalaxyTouchLock(isTouchControlMode());
       }
       if (!IS_MOBILE || window.innerWidth !== lastResizeWidth) {
         lastResizeWidth = window.innerWidth;
@@ -3808,6 +7885,7 @@
         buildStars();
         positionHitbox();
       }
+      resizeGalaxyCanvas();
       onScroll();
     });
     window.addEventListener('load', init);
