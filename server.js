@@ -278,8 +278,9 @@ app.get('/api/download/:sessionId/:format', async (req, res) => {
 });
 
 // Protect paid audio masters inside /products/ from direct unpaid public access
+// (public preview clips named preview-* remain accessible for the Shop audio player)
 app.use((req, res, next) => {
-  if (/^\/products\/.+\.(mp3|wav)$/i.test(req.path)) {
+  if (/^\/products\/(?!preview-).+\.(mp3|wav)$/i.test(req.path)) {
     return res.status(403).send('Protected digital product — purchase required.');
   }
   next();

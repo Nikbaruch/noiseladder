@@ -2239,6 +2239,93 @@
       padding: 14px 16px;
     }
 
+    /* Lecteur audio intégré dans la fenêtre Shop (affiché uniquement pour les produits MP3 / WAV) */
+    #sp-audio-player {
+      display: none;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--burger-bg-hover, #f7e4b2);
+      border: var(--ui-border-w, 1.5px) solid var(--burger-border, #16132b);
+      border-radius: 4px;
+      box-shadow: 2px 2px 0px var(--burger-border, #16132b);
+      user-select: none;
+    }
+
+    #sp-audio-player.has-audio {
+      display: flex;
+    }
+
+    #sp-audio-play {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      background: #ff9c3b;
+      border-radius: 3px;
+    }
+
+    #sp-audio-play:hover {
+      background: #ffd84d;
+    }
+
+    #sp-audio-play svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .sp-audio-main {
+      flex: 1 1 0%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sp-audio-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #sp-audio-label {
+      font-family: "Luckiest Guy", cursive, sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      color: var(--burger-border, #16132b);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-top: 2px;
+    }
+
+    #sp-audio-time {
+      font-family: "Share Tech Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--burger-border, #16132b);
+      flex-shrink: 0;
+    }
+
+    #sp-audio-progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: #16132b;
+      border-radius: 3px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      touch-action: none;
+    }
+
+    #sp-audio-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff8822, #ffd84d);
+      pointer-events: none;
+    }
+
     #sp-buy-btn {
       flex-shrink: 0;
       display: flex;
@@ -3643,6 +3730,23 @@
 
           <div id="sp-desc"></div>
 
+          <div id="sp-audio-player" aria-label="Écouter un extrait audio">
+            <button type="button" id="sp-audio-play" class="cp-btn" aria-label="Lire ou mettre en pause l'extrait">
+              <svg id="sp-audio-play-icon" viewBox="0 0 24 24">
+                <polygon points="6,4 20,12 6,20" />
+              </svg>
+            </button>
+            <div class="sp-audio-main">
+              <div class="sp-audio-top">
+                <span id="sp-audio-label">EXTRAIT AUDIO</span>
+                <span id="sp-audio-time">0:00 / 1:00</span>
+              </div>
+              <div id="sp-audio-progress-wrap" title="Cliquer ou glisser pour avancer">
+                <div id="sp-audio-progress-bar"></div>
+              </div>
+            </div>
+          </div>
+
           <a id="sp-buy-btn" href="#stripe-checkout" rel="noopener noreferrer">
             BUY — 1 € ↗
           </a>
@@ -4119,6 +4223,7 @@
         OSC.sync();
         syncVideoSound();
         if (typeof syncGalaxySound === 'function') syncGalaxySound();
+        if (typeof syncShopPreviewSound === 'function') syncShopPreviewSound();
       });
       SND.register(noiseAudio);
     }
@@ -5070,6 +5175,8 @@
         amountInCents: 100,
         category: "WE DON'T WANT TO KNEE · MP3 + WAV",
         description: "We Don't Want To Knee — Noise Ladder. Téléchargement haute qualité inclus juste après paiement Stripe : fichier MP3 + master studio WAV.",
+        previewAudio: 'products/preview-knee.m4a',
+        previewTitle: "WE DON'T WANT TO KNEE · EXTRAIT",
         stripeUrl: ''
       }
     ];
@@ -5081,6 +5188,7 @@
     var shopActive = false, shopModalOpen = false, shopPausedByHover = false;
     var shopArrowsTimer = null, shopBadgeTimer = null, shopHoveredIdx = -1;
     var shopModalImages = [], shopModalImgIdx = 0;
+    var shopPreviewAudio = null, shopPreviewSrc = '';
     var shopCurrentIdx = 0, shopTargetIdx = 0;
     var shopPhase = 'stopped'; /* 'orbiting' | 'stopped' */
     var shopOrbitPos = 0, shopOrbitFrom = 0, shopOrbitTo = 0;
@@ -5169,6 +5277,162 @@
       renderShopModalImage();
     }
 
+    function formatShopAudioTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      var total = Math.floor(sec);
+      var m = Math.floor(total / 60);
+      var s = total % 60;
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function updateShopPreviewUI() {
+      var iconEl = document.getElementById('sp-audio-play-icon');
+      var timeEl = document.getElementById('sp-audio-time');
+      var barEl = document.getElementById('sp-audio-progress-bar');
+      var isPlaying = !!(shopPreviewAudio && !shopPreviewAudio.paused && !shopPreviewAudio.ended);
+
+      if (iconEl) {
+        iconEl.innerHTML = isPlaying
+          ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+          : '<polygon points="6,4 20,12 6,20"/>';
+      }
+      if (shopPreviewAudio) {
+        var cur = shopPreviewAudio.currentTime || 0;
+        var dur = (shopPreviewAudio.duration && isFinite(shopPreviewAudio.duration)) ? shopPreviewAudio.duration : 0;
+        if (timeEl) {
+          timeEl.textContent = formatShopAudioTime(cur) + ' / ' + (dur > 0 ? formatShopAudioTime(dur) : '--:--');
+        }
+        if (barEl) {
+          barEl.style.width = (dur > 0 ? Math.min(100, (cur / dur) * 100) : 0) + '%';
+        }
+      }
+    }
+
+    function stopShopPreviewAudio() {
+      if (!shopPreviewAudio) return;
+      try {
+        shopPreviewAudio.pause();
+        shopPreviewAudio.currentTime = 0;
+      } catch (err) { }
+      updateShopPreviewUI();
+    }
+
+    function syncShopPreviewSound() {
+      if (!shopPreviewAudio) return;
+      shopPreviewAudio.muted = SND.isMuted();
+      if (SND.isMuted()) {
+        shopPreviewAudio.pause();
+        updateShopPreviewUI();
+      }
+    }
+
+    function setupShopPreviewPlayer(item) {
+      var playerBox = document.getElementById('sp-audio-player');
+      var labelEl = document.getElementById('sp-audio-label');
+      if (!playerBox) return;
+
+      var src = (item && item.previewAudio) ? item.previewAudio.trim() : '';
+      if (!src) {
+        playerBox.classList.remove('has-audio');
+        stopShopPreviewAudio();
+        return;
+      }
+
+      playerBox.classList.add('has-audio');
+      if (labelEl) {
+        labelEl.textContent = item.previewTitle || (item.title + ' · EXTRAIT');
+      }
+      if (shopPreviewAudio) {
+        if (shopPreviewSrc !== src) {
+          stopShopPreviewAudio();
+          shopPreviewSrc = src;
+          shopPreviewAudio.src = src;
+          shopPreviewAudio.load();
+        } else {
+          stopShopPreviewAudio();
+        }
+        shopPreviewAudio.muted = SND.isMuted();
+        shopPreviewAudio.volume = 1;
+      }
+      updateShopPreviewUI();
+    }
+
+    function initShopAudioPlayer() {
+      if (shopPreviewAudio) return;
+      shopPreviewAudio = new Audio();
+      shopPreviewAudio.preload = 'metadata';
+      SND.register(shopPreviewAudio);
+
+      shopPreviewAudio.addEventListener('loadedmetadata', updateShopPreviewUI);
+      shopPreviewAudio.addEventListener('timeupdate', updateShopPreviewUI);
+      shopPreviewAudio.addEventListener('playing', updateShopPreviewUI);
+      shopPreviewAudio.addEventListener('pause', updateShopPreviewUI);
+      shopPreviewAudio.addEventListener('ended', function () {
+        try { shopPreviewAudio.currentTime = 0; } catch (err) { }
+        updateShopPreviewUI();
+      });
+
+      var playBtn = document.getElementById('sp-audio-play');
+      var progWrap = document.getElementById('sp-audio-progress-wrap');
+
+      if (playBtn) {
+        playBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!shopPreviewAudio || !shopPreviewSrc) return;
+          unlockGlobalSoundIcon();
+          if (shopPreviewAudio.paused || shopPreviewAudio.ended) {
+            /* Met en pause les nuages ou la galaxie si un autre son tourne */
+            cloudEls.forEach(function (c) {
+              if (c && c.audio && !c.audio.paused) c.audio.pause();
+            });
+            if (typeof galaxyAudio !== 'undefined' && galaxyAudio && !galaxyAudio.paused) {
+              galaxyAudio.pause();
+            }
+            shopPreviewAudio.muted = false;
+            shopPreviewAudio.volume = 1;
+            shopPreviewAudio.play().then(updateShopPreviewUI).catch(function () { updateShopPreviewUI(); });
+          } else {
+            shopPreviewAudio.pause();
+            updateShopPreviewUI();
+          }
+          if (e.detail > 0) this.blur();
+        });
+      }
+
+      if (progWrap) {
+        var spSeeking = false;
+        function applyShopSeek(clientX) {
+          if (!shopPreviewAudio || !shopPreviewAudio.duration || !isFinite(shopPreviewAudio.duration)) return;
+          var rect = progWrap.getBoundingClientRect();
+          var pct = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+          shopPreviewAudio.currentTime = pct * shopPreviewAudio.duration;
+          updateShopPreviewUI();
+        }
+        progWrap.addEventListener('pointerdown', function (e) {
+          e.stopPropagation();
+          spSeeking = true;
+          if (progWrap.setPointerCapture) {
+            try { progWrap.setPointerCapture(e.pointerId); } catch (err) { }
+          }
+          applyShopSeek(e.clientX);
+        });
+        progWrap.addEventListener('pointermove', function (e) {
+          if (!spSeeking) return;
+          e.stopPropagation();
+          applyShopSeek(e.clientX);
+        });
+        function stopSpSeek(e) {
+          if (!spSeeking) return;
+          spSeeking = false;
+          if (progWrap.releasePointerCapture && e && e.pointerId !== undefined) {
+            try { progWrap.releasePointerCapture(e.pointerId); } catch (err) { }
+          }
+        }
+        progWrap.addEventListener('pointerup', stopSpSeek);
+        progWrap.addEventListener('pointercancel', stopSpSeek);
+      }
+    }
+
     function openShopModal(idx) {
       var item = SHOP_PRODUCTS[typeof idx === 'number' ? idx : shopCurrentIdx];
       if (!item) return;
@@ -5189,6 +5453,7 @@
       if (catEl) catEl.textContent = item.category;
       if (priceEl) priceEl.textContent = item.price;
       if (descEl) descEl.textContent = item.description;
+      setupShopPreviewPlayer(item);
       if (buyBtn) {
         var hasDirectLink = !!(item.stripeUrl && item.stripeUrl.trim());
         buyBtn.href = hasDirectLink ? item.stripeUrl.trim() : '#stripe-checkout';
@@ -5207,6 +5472,7 @@
 
     function closeShopModal() {
       shopModalOpen = false;
+      stopShopPreviewAudio();
       var backdrop = document.getElementById('shop-modal-backdrop');
       if (backdrop) {
         backdrop.classList.remove('open');
@@ -5600,6 +5866,7 @@
       }
 
       buildShopPlanets();
+      initShopAudioPlayer();
       syncShopOrbitRing();
       updateShopUIForIndex(0);
       renderShopOrbit(performance.now());
