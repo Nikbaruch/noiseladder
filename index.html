@@ -18,15 +18,29 @@
    ═══════════════════════════════════════════════════════════ */
     :root {
       /* ── Lettres NOISE LADDER (Desktop avec mobile-noise-letters.png) ──
-         ▼ ZONE D'AJUSTEMENT MANUEL : POSITION & TAILLE DES LETTRES */
+         ▼ ZONE D'AJUSTEMENT MANUEL : POSITION, TAILLE & OMBRE PORTÉE DES LETTRES */
       --nl-x: 50%;
-      /* position horizontale (% / px / center — 50% = centré sur la page) */
+      /* position horizontale (% / px — 50% = centré sur la page) */
       --nl-y: 95px;
       /* position verticale depuis le haut du sol  */
-      --nl-w: 544px;
-      /* largeur des lettres (544x250 natif)       */
+      --nl-w: 456px;
+      /* largeur de référence (456x250 natif)      */
       --nl-h: 250px;
-      /* hauteur proportionnelle                   */
+      /* hauteur des lettres sur desktop           */
+      --nl-ratio: 1.824;
+      /* ratio natif largeur/hauteur (mis à jour auto si l'image est recadrée) */
+      --nl-shadow-color: rgba(154, 100, 69, 0.72);
+      /* teinte brune de l'ombre portée sur le désert */
+      --nl-shadow-skew: 77deg;
+      /* inclinaison rasante vers la gauche        */
+      --nl-shadow-scale-y: 0.175;
+      /* écrasement vertical de l'ombre au sol     */
+      --nl-shadow-x: 0px;
+      /* décalage horizontal fin de l'ombre        */
+      --nl-shadow-y: 1px;
+      /* décalage vertical fin de l'ombre          */
+      --nl-shadow-opacity: 1;
+      /* opacité globale de l'ombre portée         */
 
       /* ── Sol ── */
       --ground-h: 519px;
@@ -334,10 +348,12 @@
 
 
     /* ═══════════════════════════════════════════════════════════
-   LETTRES NOISE LADDER
+   LETTRES NOISE LADDER + OMBRE PORTÉE DYNAMIQUE AU SOL
    PNG positionné devant ground-fg (utilise mobile-noise-letters.png).
+   L'ombre portée est générée dynamiquement en CSS derrière les lettres
+   (elle fonctionne que le PNG soit gardé en 544x250 ou recadré après effacement).
    L'animation noise-flicker s'active au survol (via JS).
-   ▼ ZONE D'AJUSTEMENT : --nl-x, --nl-y, --nl-w, --nl-h dans :root
+   ▼ ZONE D'AJUSTEMENT : --nl-x, --nl-y, --nl-h, --nl-shadow-* dans :root
    ═══════════════════════════════════════════════════════════ */
     #noise-letters {
       position: absolute;
@@ -347,40 +363,98 @@
       height: var(--ground-h);
       z-index: 27;
       pointer-events: none;
-      background-image: url("assets/mobile-noise-letters.png");
-      background-size: var(--nl-w, 544px) var(--nl-h, 250px);
-      background-repeat: no-repeat;
-      background-position: var(--nl-x, 50%) var(--nl-y, 95px);
+      overflow: visible;
+    }
+
+    #noise-letters-box {
+      position: absolute;
+      top: var(--nl-y, 95px);
+      left: var(--nl-x, 50%);
+      transform: translateX(-50%);
+      height: var(--nl-h, 250px);
+      width: calc(var(--nl-h, 250px) * var(--nl-ratio, 1.824));
+      overflow: visible;
+    }
+
+    #noise-letters-img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Ombre portée rasante projetée sur le sable (uniquement depuis la rangée basse LADDER) */
+    #noise-letters-shadow {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: visible;
+      transform-origin: 50% 97%;
+      transform: translate(var(--nl-shadow-x, 0px), var(--nl-shadow-y, 1px)) skewX(var(--nl-shadow-skew, 77deg)) scaleY(var(--nl-shadow-scale-y, 0.175));
+      opacity: var(--nl-shadow-opacity, 1);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+    }
+
+    #noise-letters-shadow-crop {
+      position: absolute;
+      top: 49%;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+    }
+
+    #noise-letters-shadow-mask {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(100% / 0.51);
+      background-color: var(--nl-shadow-color, rgba(154, 100, 69, 0.72));
+      -webkit-mask-image: url("assets/mobile-noise-letters.png");
+      mask-image: url("assets/mobile-noise-letters.png");
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
     }
 
     @keyframes noise-flicker {
       0% {
         filter: brightness(1) contrast(1);
-        background-position: var(--nl-x, 50%) var(--nl-y, 95px);
+        transform: translate(0, 0);
       }
 
       25% {
         filter: brightness(1.35) contrast(1.4) drop-shadow(3px -2px 0px #ff1a1a);
-        background-position: calc(var(--nl-x, 50%) + 3px) calc(var(--nl-y, 95px) - 2px);
+        transform: translate(3px, -2px);
       }
 
       50% {
         filter: invert(0.15) brightness(1.2) drop-shadow(-3px 2px 0px #00ffcc);
-        background-position: calc(var(--nl-x, 50%) - 3px) calc(var(--nl-y, 95px) + 2px);
+        transform: translate(-3px, 2px);
       }
 
       75% {
         filter: brightness(1.4) contrast(1.3) drop-shadow(2px 2px 0px #ff6600);
-        background-position: calc(var(--nl-x, 50%) + 2px) calc(var(--nl-y, 95px) + 1px);
+        transform: translate(2px, 1px);
       }
 
       100% {
         filter: brightness(1) contrast(1);
-        background-position: var(--nl-x, 50%) var(--nl-y, 95px);
+        transform: translate(0, 0);
       }
     }
 
-    #noise-letters.noise-active {
+    #noise-letters.noise-active #noise-letters-img {
       animation: noise-flicker 0.5s steps(1) infinite;
     }
 
@@ -2915,9 +2989,12 @@
       }
 
       /* Adapte la largeur du titre NOISE LADDER et le centre sur iPad/tablette */
-      #noise-letters {
-        background-size: 48vw auto;
-        background-position: 50% var(--nl-y);
+      #noise-letters-box {
+        left: 50%;
+        top: var(--nl-y);
+        transform: translateX(-50%);
+        width: 48vw;
+        height: calc(48vw / var(--nl-ratio, 1.824));
       }
 
       /* Bulle BD placée juste au-dessus du personnage abaissé sur tablette */
@@ -2994,14 +3071,15 @@
       }
 
       /* ── Lettres NOISE LADDER mobile ── */
-      #noise-letters {
-        background-image: url('assets/mobile-noise-letters.png') !important;
-        background-size: 70vw auto !important;
-        background-repeat: no-repeat !important;
-        background-position: 4vw -1vw !important;
+      #noise-letters-box {
+        left: 4vw;
+        top: -1vw;
+        transform: none;
+        width: 70vw;
+        height: calc(70vw / var(--nl-ratio, 1.824));
       }
 
-      #noise-letters.noise-active {
+      #noise-letters.noise-active #noise-letters-img {
         animation: none !important;
       }
 
@@ -3640,12 +3718,24 @@
 
     /* ═══════════════════════════════════════════════════════════
        ÉCRAN DE CHARGEMENT D'ENTRÉE (PRELOADER NOISE LADDER)
-       - Fond noir flou
-       - Lettres mobile-noise-letters.png centrées avec montée rouge à l'intérieur
+       - Fond transparent flouté (pas noir) qui se défloute progressivement
+       - Lettres mobile-noise-letters.png centrées remplies de bruit blanc animé
        - Animation de dézoom vers la position exacte des lettres sur le sol
        ═══════════════════════════════════════════════════════════ */
-    body.is-preloading #noise-letters {
+    body.is-preloading #noise-letters-img {
       opacity: 0;
+    }
+
+    /* L'ombre portée au sol reste cachée tant que les lettres flottent au centre,
+       puis apparaît en fondu sur le sable pendant leur atterrissage */
+    body.is-preloading:not(.preloader-landing) #noise-letters-shadow {
+      opacity: 0;
+      transition: none;
+    }
+
+    body.preloader-landing #noise-letters-shadow {
+      opacity: var(--nl-shadow-opacity, 1);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
     }
 
     #site-preloader {
@@ -3665,17 +3755,18 @@
     #preloader-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(4, 4, 10, 0.86);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
       opacity: 1;
-      transition: opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 0.82s ease, -webkit-backdrop-filter 0.82s ease;
+      will-change: backdrop-filter, opacity;
     }
 
     #site-preloader.preloader-flying #preloader-backdrop {
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 0.85s ease, -webkit-backdrop-filter 0.85s ease;
       opacity: 0;
-      backdrop-filter: blur(0px);
-      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px) !important;
+      -webkit-backdrop-filter: blur(0px) !important;
       pointer-events: none;
     }
 
@@ -3683,18 +3774,18 @@
       position: fixed;
       left: 50%;
       top: 50%;
-      width: min(74vw, 760px, calc(46vh * 2.176));
-      aspect-ratio: 544 / 250;
+      width: min(74vw, 760px, calc(46vh * var(--nl-ratio, 1.824)));
+      aspect-ratio: var(--nl-ratio, 1.824);
       transform: translate3d(-50%, -50%, 0) scale(1);
       transform-origin: center center;
       will-change: transform, opacity;
       z-index: 2;
-      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.35));
     }
 
     @media (max-width: 768px) {
       #preloader-logo {
-        width: min(90vw, calc(44vh * 2.176));
+        width: min(90vw, calc(44vh * var(--nl-ratio, 1.824)));
       }
     }
 
@@ -3712,8 +3803,8 @@
       -webkit-user-drag: none;
     }
 
-    /* Couleur rouge qui monte strictement à l'intérieur des lettres grâce au masque PNG + multiply */
-    #preloader-letters-red-wrap {
+    /* Bruit blanc TV animé qui monte strictement à l'intérieur des lettres (masque PNG + multiply) */
+    #preloader-letters-noise-wrap {
       position: absolute;
       inset: 0;
       -webkit-mask-image: url("assets/mobile-noise-letters.png");
@@ -3730,18 +3821,19 @@
       transition: opacity 0.65s ease;
     }
 
-    #site-preloader.preloader-flying #preloader-letters-red-wrap {
+    #site-preloader.preloader-flying #preloader-letters-noise-wrap {
       opacity: 0;
     }
 
-    #preloader-letters-red-fill {
+    #preloader-noise-canvas {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 0%;
-      background: linear-gradient(0deg, #b80000 0%, #ff1a1a 78%, #ff4d2e 100%);
-      box-shadow: 0 -6px 18px rgba(255, 26, 26, 0.65);
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      clip-path: inset(100% 0 0 0);
+      -webkit-clip-path: inset(100% 0 0 0);
     }
 
     #preloader-pct {
@@ -3752,8 +3844,10 @@
       font-family: "Luckiest Guy", cursive, sans-serif;
       font-size: clamp(1rem, 2.2vw, 1.35rem);
       letter-spacing: 0.16em;
-      color: #ff2a2a;
-      text-shadow: 0 0 12px rgba(255, 26, 26, 0.55), 2px 2px 0px #000000;
+      color: var(--burger-bg, #edd69c);
+      paint-order: stroke fill;
+      -webkit-text-stroke: 2px var(--burger-border, #16132b);
+      text-shadow: 2px 2px 0px var(--burger-border, #16132b);
       white-space: nowrap;
       opacity: 1;
       transition: opacity 0.25s ease;
@@ -3768,13 +3862,13 @@
 
 <body class="is-preloading">
 
-  <!-- Écran de chargement d'entrée : lettres NOISE LADDER au centre + remplissage rouge + dézoom final -->
+  <!-- Écran de chargement d'entrée : fond flou progressif + lettres NOISE LADDER au bruit blanc + dézoom -->
   <div id="site-preloader" aria-label="Chargement de Noise Ladder">
     <div id="preloader-backdrop"></div>
     <div id="preloader-logo">
       <img id="preloader-letters-base" src="assets/mobile-noise-letters.png" alt="NOISE LADDER">
-      <div id="preloader-letters-red-wrap">
-        <div id="preloader-letters-red-fill"></div>
+      <div id="preloader-letters-noise-wrap">
+        <canvas id="preloader-noise-canvas" width="228" height="125"></canvas>
       </div>
       <div id="preloader-pct">0%</div>
     </div>
@@ -3994,7 +4088,16 @@
     <div id="ufo-flyby"><img src="assets/ufo.png" alt=""></div>
     <div id="ladder"><img id="ladder-end-cap" src="assets/ladder-begin.png" alt=""></div>
     <div id="ground-fg"></div>
-    <div id="noise-letters"></div>
+    <div id="noise-letters">
+      <div id="noise-letters-box">
+        <div id="noise-letters-shadow" aria-hidden="true">
+          <div id="noise-letters-shadow-crop">
+            <div id="noise-letters-shadow-mask"></div>
+          </div>
+        </div>
+        <img id="noise-letters-img" src="assets/mobile-noise-letters.png" alt="NOISE LADDER">
+      </div>
+    </div>
     <div id="ufo-wrap">
       <div id="ufo-inner"><img id="ufo-img" src="assets/ufo.png" alt=""></div>
     </div>
@@ -6749,34 +6852,69 @@
 
     var currentTY = 0;
     var hitbox = document.getElementById('letters-hitbox');
+    var noiseLettersRatio = 456 / 250;
+
+    function syncNoiseLettersRatio(img) {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return;
+      var ratio = img.naturalWidth / img.naturalHeight;
+      if (!isFinite(ratio) || ratio <= 0) return;
+      noiseLettersRatio = ratio;
+      document.documentElement.style.setProperty('--nl-ratio', ratio.toFixed(6));
+      var noiseCanvas = document.getElementById('preloader-noise-canvas');
+      if (noiseCanvas) {
+        var targetW = Math.max(120, Math.round((noiseCanvas.height || 125) * ratio));
+        if (noiseCanvas.width !== targetW) noiseCanvas.width = targetW;
+      }
+      positionHitbox();
+    }
+
+    function bindNoiseLettersRatioSync() {
+      ['noise-letters-img', 'preloader-letters-base'].forEach(function (id) {
+        var img = document.getElementById(id);
+        if (!img) return;
+        img.addEventListener('load', function () { syncNoiseLettersRatio(img); });
+        if (img.complete && img.naturalWidth > 0) syncNoiseLettersRatio(img);
+      });
+    }
+
     function positionHitbox() {
       if (IS_MOBILE) {
         hitbox.style.display = 'none';
         return;
       }
       hitbox.style.display = 'block';
+      var boxEl = document.getElementById('noise-letters-box');
+      var boxRect = (boxEl && boxEl.getBoundingClientRect) ? boxEl.getBoundingClientRect() : null;
+      if (boxRect && boxRect.width > 10 && boxRect.height > 10) {
+        hitbox.style.left = Math.round(boxRect.left) + 'px';
+        hitbox.style.top = Math.round(boxRect.top) + 'px';
+        hitbox.style.width = Math.round(boxRect.width) + 'px';
+        hitbox.style.height = Math.round(boxRect.height) + 'px';
+        return;
+      }
       var st = getComputedStyle(document.documentElement);
       var nlX = st.getPropertyValue('--nl-x').trim() || '50%';
       var nlY = parseFloat(st.getPropertyValue('--nl-y')) || 95;
-      var nlW = parseFloat(st.getPropertyValue('--nl-w')) || 544;
       var nlH = parseFloat(st.getPropertyValue('--nl-h')) || 250;
+      var nlRatio = parseFloat(st.getPropertyValue('--nl-ratio')) || noiseLettersRatio || (456 / 250);
+      var nlW = IS_TABLET ? (window.innerWidth * 0.48) : (nlH * nlRatio);
+      var effH = IS_TABLET ? (nlW / nlRatio) : nlH;
       var gh = parseFloat(st.getPropertyValue('--ground-h')) || 519;
       var vw = window.innerWidth, vh = window.innerHeight;
       var left;
-      if (nlX === 'center') {
+      if (IS_TABLET || nlX === 'center') {
         left = (vw - nlW) / 2;
       } else if (nlX.indexOf('%') > -1) {
-        /* Formule exacte de CSS background-position en % */
-        left = (vw - nlW) * (parseFloat(nlX) / 100);
+        left = vw * (parseFloat(nlX) / 100) - nlW / 2;
       } else if (nlX.indexOf('vw') > -1) {
-        left = (parseFloat(nlX) / 100) * vw;
+        left = (parseFloat(nlX) / 100) * vw - nlW / 2;
       } else {
-        left = parseFloat(nlX) || 0;
+        left = (parseFloat(nlX) || 0) - nlW / 2;
       }
       hitbox.style.left = Math.round(left) + 'px';
       hitbox.style.top = Math.round((vh - gh) + nlY + currentTY) + 'px';
-      hitbox.style.width = nlW + 'px';
-      hitbox.style.height = nlH + 'px';
+      hitbox.style.width = Math.round(nlW) + 'px';
+      hitbox.style.height = Math.round(effH) + 'px';
     }
 
     function initNoiseHover() {
@@ -8388,27 +8526,40 @@
     }
 
     /* ═══════════════════════════════════════════════════════════
-       PRELOADER D'ENTRÉE : MONTÉE ROUGE DANS LES LETTRES + DÉZOOM
+       PRELOADER D'ENTRÉE : BRUIT BLANC DANS LES LETTRES + DÉFLOUTAGE + DÉZOOM
        ═══════════════════════════════════════════════════════════ */
-    var PRELOADER_MIN_MS = 950;   /* durée minimale de l'animation de remplissage rouge (ms) */
-    var PRELOADER_MAX_MS = 5500;  /* filet de sécurité max pour ne jamais bloquer la page    */
-    var PRELOADER_FLY_MS = 920;   /* durée du dézoom vers la position finale sur le sol (ms) */
+    var PRELOADER_MIN_MS = 1150;  /* durée minimale du remplissage bruit blanc + défloutage (ms) */
+    var PRELOADER_MAX_MS = 5500;  /* filet de sécurité max pour ne jamais bloquer la page        */
+    var PRELOADER_FLY_MS = 920;   /* durée du dézoom vers la position finale sur le sol (ms)     */
+    var PRELOADER_MAX_BLUR = 28;  /* intensité du flou d'arrière-plan au départ (px)             */
     var preloaderActive = true;
     var preloaderFinished = false;
     var preloaderPageLoaded = false;
     var preloaderInitDone = false;
 
     function getNoiseLettersFinalRect() {
+      var boxEl = document.getElementById('noise-letters-box');
+      var boxRect = (boxEl && boxEl.getBoundingClientRect) ? boxEl.getBoundingClientRect() : null;
+      if (boxRect && boxRect.width > 10 && boxRect.height > 10) {
+        return {
+          left: boxRect.left,
+          top: boxRect.top - (currentTY || 0),
+          width: boxRect.width,
+          height: boxRect.height
+        };
+      }
+
       var vw = window.innerWidth;
       var vh = (window.visualViewport && window.visualViewport.height) ? Math.round(window.visualViewport.height) : window.innerHeight;
       var st = getComputedStyle(document.documentElement);
       var noiseEl = document.getElementById('noise-letters');
       var noiseRect = (noiseEl && noiseEl.getBoundingClientRect) ? noiseEl.getBoundingClientRect() : null;
       var hasNoiseBox = !!(noiseRect && noiseRect.height > 20);
+      var nlRatio = parseFloat(st.getPropertyValue('--nl-ratio')) || noiseLettersRatio || (456 / 250);
 
       if (IS_MOBILE) {
         var mobW = vw * 0.70;
-        var mobH = mobW * (250 / 544);
+        var mobH = mobW / nlRatio;
         var mobGh = vw * 0.50;
         var mobBoxTop = hasNoiseBox ? noiseRect.top : (vh - mobGh);
         return {
@@ -8425,7 +8576,7 @@
 
       if (IS_TABLET) {
         var tabW = vw * 0.48;
-        var tabH = tabW * (250 / 544);
+        var tabH = tabW / nlRatio;
         return {
           left: (vw - tabW) * 0.5,
           top: boxTop + nlY,
@@ -8435,17 +8586,17 @@
       }
 
       var nlX = (st.getPropertyValue('--nl-x') || '').trim() || '50%';
-      var nlW = parseFloat(st.getPropertyValue('--nl-w')) || 544;
       var nlH = parseFloat(st.getPropertyValue('--nl-h')) || 250;
+      var nlW = nlH * nlRatio;
       var left;
       if (nlX === 'center') {
         left = (vw - nlW) / 2;
       } else if (nlX.indexOf('%') > -1) {
-        left = (vw - nlW) * (parseFloat(nlX) / 100);
+        left = vw * (parseFloat(nlX) / 100) - nlW / 2;
       } else if (nlX.indexOf('vw') > -1) {
-        left = (parseFloat(nlX) / 100) * vw;
+        left = (parseFloat(nlX) / 100) * vw - nlW / 2;
       } else {
-        left = parseFloat(nlX) || 0;
+        left = (parseFloat(nlX) || 0) - nlW / 2;
       }
       return {
         left: left,
@@ -8457,13 +8608,69 @@
 
     function startSitePreloader() {
       var overlay = document.getElementById('site-preloader');
+      var backdropEl = document.getElementById('preloader-backdrop');
       var logoEl = document.getElementById('preloader-logo');
-      var fillEl = document.getElementById('preloader-letters-red-fill');
+      var noiseCanvas = document.getElementById('preloader-noise-canvas');
+      var noiseCtx = noiseCanvas ? noiseCanvas.getContext('2d') : null;
       var pctEl = document.getElementById('preloader-pct');
-      if (!overlay || !logoEl || !fillEl) {
+      if (!overlay || !logoEl || !noiseCanvas) {
         preloaderActive = false;
         document.body.classList.remove('is-preloading');
         return;
+      }
+
+      /* Génère un vrai bruit blanc TV analogique (neige noir/blanc + fines lignes de balayage) */
+      var nW = noiseCanvas.width || 228;
+      var nH = noiseCanvas.height || 125;
+      var noiseImgData = (noiseCtx && noiseCtx.createImageData) ? noiseCtx.createImageData(nW, nH) : null;
+      var lastNoiseDrawAt = 0;
+
+      function drawWhiteNoiseFrame(now) {
+        if (!noiseCtx) return;
+        if (now - lastNoiseDrawAt < 34) return; /* ~30 fps pour un grain TV nerveux et fluide */
+        lastNoiseDrawAt = now;
+        var curW = noiseCanvas.width || 228;
+        var curH = noiseCanvas.height || 125;
+        if (curW !== nW || curH !== nH || !noiseImgData) {
+          nW = curW;
+          nH = curH;
+          noiseImgData = noiseCtx.createImageData ? noiseCtx.createImageData(nW, nH) : null;
+        }
+        if (!noiseImgData) return;
+        var buf = noiseImgData.data;
+        for (var y = 0; y < nH; y++) {
+          var scanDark = (y % 3 === 0) ? 0.78 : 1;
+          var rowOff = y * nW * 4;
+          for (var x = 0; x < nW; x++) {
+            var r = Math.random();
+            /* Contraste franc TV neige (noir profond + gris + éclats blancs) */
+            var v = r < 0.44 ? Math.floor(r * 140) : (r > 0.74 ? 255 : Math.floor(110 + r * 140));
+            v = Math.floor(v * scanDark);
+            var idx = rowOff + x * 4;
+            buf[idx] = v;
+            buf[idx + 1] = v;
+            buf[idx + 2] = v;
+            buf[idx + 3] = 255;
+          }
+        }
+        noiseCtx.putImageData(noiseImgData, 0, 0);
+      }
+
+      function applyPreloaderVisuals(progress) {
+        var clamped = Math.max(0, Math.min(1, progress));
+        var topInset = ((1 - clamped) * 100).toFixed(2) + '%';
+        var clipVal = 'inset(' + topInset + ' 0 0 0)';
+        noiseCanvas.style.clipPath = clipVal;
+        noiseCanvas.style.webkitClipPath = clipVal;
+
+        /* Défloutage progressif du fond transparent au fil du chargement (28px -> ~4px avant le dézoom final) */
+        if (backdropEl) {
+          var blurPx = Math.max(0, (1 - clamped * 0.85) * PRELOADER_MAX_BLUR);
+          var blurCss = 'blur(' + blurPx.toFixed(1) + 'px)';
+          backdropEl.style.backdropFilter = blurCss;
+          backdropEl.style.webkitBackdropFilter = blurCss;
+        }
+        if (pctEl) pctEl.textContent = Math.round(clamped * 100) + '%';
       }
 
       /* Bloque la molette uniquement pendant le préchargement */
@@ -8556,6 +8763,7 @@
         var sc = startRect.width > 0 ? (targetRect.width / startRect.width) : 0.72;
 
         overlay.classList.add('preloader-flying');
+        document.body.classList.add('preloader-landing');
         void logoEl.offsetWidth;
         requestAnimationFrame(function () {
           logoEl.style.transform =
@@ -8563,10 +8771,19 @@
             'scale(' + sc.toFixed(4) + ')';
         });
 
+        /* Maintient un léger crépitement de bruit blanc pendant le fondu du dézoom */
+        function tickFlyNoise(now) {
+          if (preloaderFinished) return;
+          drawWhiteNoiseFrame(now);
+          requestAnimationFrame(tickFlyNoise);
+        }
+        requestAnimationFrame(tickFlyNoise);
+
         setTimeout(function () {
           preloaderActive = false;
           preloaderFinished = true;
           document.body.classList.remove('is-preloading');
+          document.body.classList.remove('preloader-landing');
           overlay.classList.add('preloader-done');
           window.removeEventListener('wheel', blockWheelDuringPreload);
         }, PRELOADER_FLY_MS + 40);
@@ -8574,28 +8791,28 @@
 
       function tickPreloader(now) {
         if (flyStarted) return;
+        drawWhiteNoiseFrame(now);
         var elapsed = now - startTime;
         var rawRatio = Math.min(1, loadedSteps / totalSteps);
         var timeCap = Math.min(1, elapsed / PRELOADER_MIN_MS);
         var targetProgress = elapsed >= PRELOADER_MAX_MS ? 1 : Math.min(rawRatio, timeCap);
         if (elapsed >= PRELOADER_MAX_MS) markWindowLoaded();
 
-        displayedProgress += (targetProgress - displayedProgress) * 0.16;
+        displayedProgress += (targetProgress - displayedProgress) * 0.14;
         if (targetProgress >= 1 && displayedProgress > 0.992) displayedProgress = 1;
 
-        var pctVal = Math.round(displayedProgress * 100);
-        fillEl.style.height = (displayedProgress * 100).toFixed(1) + '%';
-        if (pctEl) pctEl.textContent = pctVal + '%';
+        applyPreloaderVisuals(displayedProgress);
 
         if (displayedProgress >= 1 && (preloaderPageLoaded || elapsed >= PRELOADER_MAX_MS)) {
-          fillEl.style.height = '100%';
-          if (pctEl) pctEl.textContent = '100%';
+          applyPreloaderVisuals(1);
           setTimeout(launchDezoomToGround, 140);
           return;
         }
         requestAnimationFrame(tickPreloader);
       }
 
+      drawWhiteNoiseFrame(startTime);
+      applyPreloaderVisuals(0);
       requestAnimationFrame(tickPreloader);
     }
 
@@ -8616,6 +8833,7 @@
       initShopSection();
       initGalaxySection();
       initNoiseHover();
+      bindNoiseLettersRatioSync();
       positionHitbox();
       showFrame('char-sit');
       showBubble(0);
@@ -8661,8 +8879,15 @@
       resizeGalaxyCanvas();
       onScroll();
     });
+    /* Initialise la scène immédiatement pour qu'elle soit visible derrière le fond flou dès la 1ère frame */
+    init();
     startSitePreloader();
-    window.addEventListener('load', init);
+    window.addEventListener('load', function () {
+      measureLayout();
+      positionHitbox();
+      jumpToGroundStart();
+      onScroll();
+    });
   </script>
 </body>
 
