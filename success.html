@@ -117,8 +117,8 @@
     <p id="message">Vérification de votre paiement Stripe en cours...</p>
 
     <div class="downloads" id="downloads-box">
-      <a id="dl-mp3" class="dl-btn" href="#">⬇ TÉLÉCHARGER MP3 (320 kbps)</a>
-      <a id="dl-wav" class="dl-btn secondary" href="#">⬇ TÉLÉCHARGER WAV (MASTER STUDIO)</a>
+      <a id="dl-mp3" class="dl-btn" href="#" download>⬇ TÉLÉCHARGER MP3 (320 kbps)</a>
+      <a id="dl-wav" class="dl-btn secondary" href="#" download>⬇ TÉLÉCHARGER WAV (MASTER STUDIO)</a>
     </div>
 
     <div class="info-box">
@@ -170,7 +170,10 @@
               dlWav.style.display = 'none';
             }
             if (hasMp3 || hasWav) {
-              msgEl.textContent = 'Paiement validé ! Téléchargez vos fichiers haute qualité ci-dessous :';
+              const emailNote = (data.emailConfigured && data.customerEmail)
+                ? ' (Une copie du lien a aussi été envoyée à ' + data.customerEmail + '.)'
+                : ' Conserve cette page dans tes favoris pour re-télécharger plus tard.';
+              msgEl.textContent = 'Paiement validé ! Télécharge tes fichiers haute qualité ci-dessous :' + emailNote;
               dlBox.style.display = 'flex';
             } else {
               msgEl.textContent = 'Paiement validé ! Conservez votre référence ci-dessous — vos liens MP3 + WAV sont en cours de mise en ligne, contactez Noise Ladder pour les recevoir immédiatement.';

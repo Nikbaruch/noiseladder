@@ -262,6 +262,8 @@ async function handleOrderStatus(url, env) {
     productId: product.id,
     title: product.title,
     artwork: product.imagePath,
+    customerEmail: result.order.customerEmail || '',
+    emailConfigured: Boolean(env && env.RESEND_API_KEY && env.EMAIL_FROM),
     downloadsConfigured: hasMp3 || hasWav,
     downloads: {
       mp3: hasMp3 ? `/api/download/${encodeURIComponent(sessionId)}/mp3` : null,
@@ -317,6 +319,77 @@ async function handleDownload(sessionId, format, env) {
   return new Response('Fichier audio introuvable sur le serveur.', { status: 404 });
 }
 
+async function sendDownloadEmail(env, domain, session, product) {
+  const resendKey = env && env.RESEND_API_KEY ? String(env.RESEND_API_KEY).trim() : '';
+  const fromAddr = env && env.EMAIL_FROM ? String(env.EMAIL_FROM).trim() : '';
+  const toEmail = session && session.customer_details && session.customer_details.email
+    ? String(session.customer_details.email).trim()
+    : '';
+  if (!resendKey || !fromAddr || !toEmail || !session || !session.id) {
+    return { sent: false, reason: 'not_configured_or_missing_email' };
+  }
+
+  // Deduplicate email sends across Stripe webhook retries when ORDERS_KV is bound
+  const emailKey = `email_sent:${session.id}`;
+  if (env && env.ORDERS_KV) {
+    try {
+      const already = await env.ORDERS_KV.get(emailKey);
+      if (already) return { sent: true, deduplicated: true };
+    } catch (_) {}
+  }
+
+  const sid = encodeURIComponent(session.id);
+  const successUrl = `${domain}/success.html?type=payment&session_id=${sid}`;
+  const mp3Url = `${domain}/api/download/${sid}/mp3`;
+  const wavUrl = `${domain}/api/download/${sid}/wav`;
+
+  const html = [
+    '<div style="font-family:monospace,sans-serif;background:#06060c;color:#ede9e0;padding:28px;">',
+    '<div style="max-width:520px;margin:0 auto;background:#edd69c;color:#16132b;border:2px solid #16132b;padding:26px;border-radius:6px;">',
+    '<h1 style="margin:0 0 12px;font-size:22px;letter-spacing:1px;">NOISE LADDER — MERCI !</h1>',
+    `<p style="margin:0 0 16px;line-height:1.5;">Ton paiement pour <strong>${product.title}</strong> est confirmé. Télécharge tes fichiers haute qualité ci-dessous :</p>`,
+    `<p style="margin:0 0 10px;"><a href="${mp3Url}" style="display:inline-block;background:#ff9c3b;color:#16132b;font-weight:bold;text-decoration:none;padding:12px 18px;border:2px solid #16132b;border-radius:4px;">⬇ TÉLÉCHARGER MP3 (320 kbps)</a></p>`,
+    `<p style="margin:0 0 16px;"><a href="${wavUrl}" style="display:inline-block;background:#f7e4b2;color:#16132b;font-weight:bold;text-decoration:none;padding:12px 18px;border:2px solid #16132b;border-radius:4px;">⬇ TÉLÉCHARGER WAV (MASTER STUDIO)</a></p>`,
+    `<p style="margin:0 0 12px;font-size:13px;">Page de téléchargement permanente : <a href="${successUrl}" style="color:#16132b;">${successUrl}</a></p>`,
+    `<p style="margin:0;font-size:11px;opacity:0.75;">Référence : ${session.id}</p>`,
+    '</div></div>'
+  ].join('');
+
+  const text = [
+    `NOISE LADDER — MERCI !`,
+    ``,
+    `Ton paiement pour ${product.title} est confirmé.`,
+    ``,
+    `Télécharger MP3 (320 kbps) : ${mp3Url}`,
+    `Télécharger WAV (Master Studio) : ${wavUrl}`,
+    `Page de téléchargement : ${successUrl}`,
+    ``,
+    `Référence : ${session.id}`
+  ].join('\n');
+
+  const resp = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${resendKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      from: fromAddr,
+      to: [toEmail],
+      subject: `NOISE LADDER — Télécharge "${product.title}" (MP3 + WAV)`,
+      html,
+      text
+    })
+  });
+
+  if (resp.ok && env && env.ORDERS_KV) {
+    try {
+      await env.ORDERS_KV.put(emailKey, new Date().toISOString());
+    } catch (_) {}
+  }
+  return { sent: resp.ok, status: resp.status };
+}
+
 async function handleWebhook(request, env) {
   const rawBody = await request.text();
   const sigHeader = request.headers.get('stripe-signature') || '';
@@ -348,6 +421,7 @@ async function handleWebhook(request, env) {
       const productId = Object.prototype.hasOwnProperty.call(PRODUCTS_CATALOG, rawProdId)
         ? rawProdId
         : 'we-dont-want-to-knee';
+      const product = PRODUCTS_CATALOG[productId];
       const order = {
         sessionId: session.id,
         productId,
@@ -362,6 +436,9 @@ async function handleWebhook(request, env) {
           await env.ORDERS_KV.put(`order:${session.id}`, JSON.stringify(order));
         } catch (_) {}
       }
+      try {
+        await sendDownloadEmail(env, getSiteDomain(request, env), session, product);
+      } catch (_) {}
     }
   }
 
@@ -390,9 +467,18 @@ export default {
 
     if (pathname === '/api/config' && request.method === 'GET') {
       const apiKey = getStripeKey(env);
+      const product = PRODUCTS_CATALOG['we-dont-want-to-knee'];
+      const [hasMp3, hasWav] = await Promise.all([
+        hasDigitalAsset(env, product.files.mp3),
+        hasDigitalAsset(env, product.files.wav)
+      ]);
       return jsonResponse({
         configured: Boolean(apiKey),
         mode: apiKey ? (isLiveStripeKey(apiKey) ? 'live' : 'test') : 'unconfigured',
+        storageConfigured: hasMp3 && hasWav,
+        storageFiles: { mp3: hasMp3, wav: hasWav },
+        webhookConfigured: Boolean(env && env.STRIPE_WEBHOOK_SECRET),
+        emailConfigured: Boolean(env && env.RESEND_API_KEY && env.EMAIL_FROM),
         domain: getSiteDomain(request, env),
         products: Object.keys(PRODUCTS_CATALOG)
       });
