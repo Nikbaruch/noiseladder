@@ -2092,10 +2092,18 @@
       transform: scale(0.94);
     }
 
+    html.modal-open,
+    body.modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+
     /* ── Fiche Produit (Style Menu BD grand format) au clic sur un produit ── */
     #shop-modal-backdrop {
       position: fixed;
       inset: 0;
+      height: 100dvh;
+      height: var(--app-h, 100dvh);
       z-index: 960;
       background: rgba(6, 6, 10, 0.78);
       backdrop-filter: blur(5px);
@@ -2103,6 +2111,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
+      overscroll-behavior: contain;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -3054,20 +3063,20 @@
         --text-stroke-w: 1.4px;
         --icon-stroke-w: 1px;
 
-        /* ── Shop (Système Solaire Mobile — planètes panoramiques élargies, débordement latéral admis) ──
+        /* ── Shop Mobile (Carrousel horizontal plat : soleil en fond + grand produit sans perspective) ──
            ▼ ZONE D'AJUSTEMENT MANUEL MOBILE : */
         --shop-sun-x: 42vw;
-        --shop-sun-y: 43vh;
-        --shop-sun-size: 38vw;
+        --shop-sun-y: 44%;
+        --shop-sun-size: min(56vw, 240px);
         --shop-orbit-rx: 56vw;
         --shop-orbit-ry: 29vw;
-        --shop-orbit-tilt: -8deg;
-        --shop-planet-size: 33vw;
-        --shop-product-size: 62%;
+        --shop-orbit-tilt: 0deg;
+        --shop-planet-size: min(58vw, 250px);
+        --shop-product-size: 100%;
         --shop-arrow-size: 10.5vw;
         --shop-arrow-prev-left: 7.5vw;
         --shop-arrow-next-right: 30vw;
-        --shop-arrow-y: calc(var(--shop-sun-y) + var(--shop-orbit-ry) + var(--shop-planet-size) * 0.44);
+        --shop-arrow-y: var(--shop-sun-y);
       }
 
       /* ── Lettres NOISE LADDER mobile ── */
@@ -3350,42 +3359,185 @@
         height: 4vw;
       }
 
-      /* ── Shop Système Solaire Mobile ── */
+      /* ── Shop Mobile : carrousel plat horizontal (sans anneau ni perspective, juste le soleil en fond) ── */
+      #shop-orbit-svg {
+        display: none !important;
+      }
+
+      #shop-sun {
+        z-index: 4;
+        opacity: 0.92;
+      }
+
+      .shop-planet-node {
+        z-index: 12;
+      }
+
+      .shop-planet-node.planet-clickable .shop-planet-body:hover {
+        transform: none;
+      }
+
       #shop-planet-badge {
-        font-size: 3.1vw;
-        padding: 1.2vw 2.8vw 0.8vw;
-        max-width: 76vw;
-        top: calc(var(--shop-sun-y, 43vh) + var(--shop-orbit-ry, 29vw) + var(--shop-planet-size, 33vw) * 0.58 + 3.2vw);
+        left: var(--shop-sun-x, 42vw);
+        top: calc(var(--shop-sun-y, 44%) + var(--shop-planet-size, min(58vw, 250px)) / 2 + 16px);
+        font-size: clamp(0.85rem, 3.6vw, 1.05rem);
+        padding: 6px 14px 4px;
+        max-width: 82vw;
       }
 
       .shop-nav-arrow {
         padding: 10px;
       }
 
+      /* ── Modale Contact Mobile (évite le zoom auto iOS sur les champs < 16px) ── */
+      #contact-modal-backdrop {
+        height: 100dvh;
+        height: var(--app-h, 100dvh);
+        padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+        overscroll-behavior: contain;
+      }
+
+      #contact-modal {
+        max-height: calc(var(--app-h, 100dvh) - 24px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .cm-input,
+      .cm-textarea {
+        font-size: 16px;
+      }
+
+      /* ── Fenêtre Produit Mobile (100 % adaptée, sans débordement ni coupure) ── */
       #shop-modal-backdrop {
-        padding: 10px;
+        padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
       }
 
       #shop-modal {
-        width: 95vw;
-        height: 90vh;
-        max-width: 95vw;
-        max-height: 92vh;
-        padding: 14px;
+        width: min(94vw, 460px);
+        height: auto;
+        max-width: 94vw;
+        max-height: calc(var(--app-h, 100dvh) - 20px);
+        padding: 12px 14px 14px;
+        overflow: hidden;
+      }
+
+      #shop-modal .cm-header {
+        margin-bottom: 10px;
+        gap: 10px;
+      }
+
+      #shop-dialog-title {
+        font-size: 1.2rem;
+      }
+
+      #shop-close {
+        width: 38px;
+        height: 38px;
+      }
+
+      .sp-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1 1 auto;
+        min-height: 0;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
       }
 
       .sp-img-frame {
-        height: min(46vh, 390px);
-        min-height: 200px;
+        width: 100%;
+        height: clamp(165px, 29dvh, 235px);
+        min-height: 165px;
         max-height: none;
-        padding: 14px 48px;
+        flex-shrink: 0;
+        padding: 10px 44px;
       }
 
       .sp-img-arrow {
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
         font-size: 0.95rem;
+      }
+
+      #sp-img-prev {
+        left: 8px;
+      }
+
+      #sp-img-next {
+        right: 8px;
+      }
+
+      .sp-info-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 0 0 auto;
+        min-height: auto;
+      }
+
+      .sp-meta-row {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      #sp-category {
+        font-size: 0.78rem;
+        padding: 4px 8px 2px;
+        line-height: 1.25;
+      }
+
+      #sp-price {
+        font-size: 1.45rem;
+        white-space: nowrap;
+      }
+
+      #sp-desc {
+        flex: none;
+        min-height: auto;
+        overflow: visible;
+        font-size: 0.84rem;
+        line-height: 1.45;
+        padding: 10px 12px;
+      }
+
+      #sp-audio-player {
+        padding: 9px 10px;
+        gap: 10px;
+      }
+
+      #sp-audio-play {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px;
+      }
+
+      #sp-audio-play svg {
+        width: 18px !important;
+        height: 18px !important;
+      }
+
+      #sp-audio-label {
+        font-size: 0.82rem;
+      }
+
+      #sp-audio-time {
+        font-size: 0.76rem;
+      }
+
+      #sp-audio-progress-wrap {
+        height: 28px;
+      }
+
+      #sp-buy-btn {
+        height: 50px;
+        font-size: 1.25rem;
+        background: #ff9c3b;
+        color: #16132b;
+        margin-top: 2px;
       }
 
       /* ── Galaxie & Barre Musique Mobile (reste toujours visible sur mobile) ── */
@@ -3510,12 +3662,12 @@
     @media (max-height: 500px) and (max-width: 900px) {
       :root {
         --shop-sun-x: 42vw;
-        --shop-sun-y: 40vh;
-        --shop-sun-size: 25vh;
+        --shop-sun-y: 42%;
+        --shop-sun-size: min(46vh, 190px);
         --shop-orbit-rx: 46vw;
         --shop-orbit-ry: 23vh;
-        --shop-orbit-tilt: -8deg;
-        --shop-planet-size: 27vh;
+        --shop-orbit-tilt: 0deg;
+        --shop-planet-size: min(52vh, 210px);
         --shop-arrow-size: 36px;
         --shop-arrow-prev-left: 28px;
         --shop-arrow-next-right: 27vw;
@@ -3581,7 +3733,7 @@
       }
 
       #shop-planet-badge {
-        top: calc(var(--shop-sun-y, 40vh) + var(--shop-orbit-ry, 23vh) + var(--shop-planet-size, 27vh) * 0.58 + 8px);
+        top: calc(var(--shop-sun-y, 42%) + var(--shop-planet-size, min(52vh, 210px)) / 2 + 10px);
         font-size: 0.8rem;
       }
 
@@ -3591,24 +3743,38 @@
 
       #shop-modal {
         width: 95vw;
-        height: 92vh;
+        height: calc(var(--app-h, 100dvh) - 16px);
         max-width: 95vw;
-        max-height: 92vh;
+        max-height: calc(var(--app-h, 100dvh) - 16px);
         padding: 10px 14px;
         overflow: hidden;
       }
 
       .sp-layout {
-        grid-template-columns: 1.2fr 1fr;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
         grid-template-rows: 1fr;
-        gap: 14px;
+        gap: 12px;
+        overflow: hidden;
       }
 
       .sp-img-frame {
         height: 100%;
-        min-height: 170px;
+        min-height: 140px;
         max-height: none;
-        padding: 10px 44px;
+        padding: 8px 40px;
+      }
+
+      .sp-info-col {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        min-height: 0;
+        gap: 8px;
+      }
+
+      #sp-buy-btn {
+        height: 44px;
+        font-size: 1.1rem;
       }
 
       #galaxy-exit-ladder {
@@ -5358,6 +5524,13 @@
     ];
     var contactWrap = null, contactBuilt = false, contactVisible = false;
 
+    function syncBodyModalLock() {
+      var contactOpen = !!(document.getElementById('contact-modal-backdrop') && document.getElementById('contact-modal-backdrop').classList.contains('open'));
+      var anyOpen = contactOpen || shopModalOpen;
+      document.documentElement.classList.toggle('modal-open', anyOpen);
+      document.body.classList.toggle('modal-open', anyOpen);
+    }
+
     function openContactModal() {
       var backdrop = document.getElementById('contact-modal-backdrop');
       var status = document.getElementById('cm-status');
@@ -5365,6 +5538,7 @@
       if (backdrop) {
         backdrop.classList.add('open');
         backdrop.setAttribute('aria-hidden', 'false');
+        syncBodyModalLock();
       }
     }
 
@@ -5373,6 +5547,7 @@
       if (backdrop) {
         backdrop.classList.remove('open');
         backdrop.setAttribute('aria-hidden', 'true');
+        syncBodyModalLock();
       }
     }
 
@@ -5394,6 +5569,9 @@
       backdrop.addEventListener('click', function (e) {
         if (e.target === backdrop) closeContactModal();
       });
+      backdrop.addEventListener('touchmove', function (e) {
+        if (e.target === backdrop) e.preventDefault();
+      }, { passive: false });
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -5499,6 +5677,12 @@
     var shopModalImages = [], shopModalImgIdx = 0;
     var shopPreviewAudio = null, shopPreviewSrc = '', shopPreviewSeeking = false;
     var shopPreviewBlobLoaded = false, shopPreviewBlobLoading = false, shopPendingSeekRatio = null;
+    var SHOP_MOB_ENTER_MS = 620;
+    var SHOP_MOB_STOP_MS = 3600;
+    var SHOP_MOB_EXIT_MS = 480;
+    var shopMobPhase = 'entering'; /* 'entering' | 'stopped' | 'exiting' */
+    var shopMobPhaseStart = 0, shopMobStopAccum = 0, shopMobDir = 1;
+    var shopMobFromX = 0, shopMobDragX = 0, shopMobDragging = false;
     var shopCurrentIdx = 0, shopTargetIdx = 0;
     var shopPhase = 'stopped'; /* 'orbiting' | 'stopped' */
     var shopOrbitPos = 0, shopOrbitFrom = 0, shopOrbitTo = 0;
@@ -5862,6 +6046,9 @@
         shopModalOpen = true;
         backdrop.classList.add('open');
         backdrop.setAttribute('aria-hidden', 'false');
+        syncBodyModalLock();
+        var spLayout = backdrop.querySelector('.sp-layout');
+        if (spLayout) spLayout.scrollTop = 0;
       }
     }
 
@@ -5872,6 +6059,117 @@
       if (backdrop) {
         backdrop.classList.remove('open');
         backdrop.setAttribute('aria-hidden', 'true');
+        syncBodyModalLock();
+      }
+    }
+
+    function getShopMobOffscreenX() {
+      return Math.round(window.innerWidth * 0.95 + 180);
+    }
+
+    function startShopMobEnter(idx, dir, now) {
+      var n = Math.max(1, SHOP_PRODUCTS.length);
+      shopCurrentIdx = ((idx % n) + n) % n;
+      shopMobDir = dir >= 0 ? 1 : -1;
+      shopMobPhase = 'entering';
+      shopMobPhaseStart = now || performance.now();
+      shopPhaseLastTick = shopMobPhaseStart;
+      shopMobStopAccum = 0;
+      shopMobDragX = 0;
+      shopMobDragging = false;
+      shopPlanetNodes.forEach(function (node) {
+        node.classList.remove('product-revealed');
+      });
+      updateShopUIForIndex(shopCurrentIdx);
+      hideShopBadge();
+    }
+
+    function startShopMobExit(dir, fromX, now) {
+      shopMobDir = dir >= 0 ? 1 : -1;
+      shopMobFromX = typeof fromX === 'number' ? fromX : 0;
+      shopMobPhase = 'exiting';
+      shopMobPhaseStart = now || performance.now();
+      shopPhaseLastTick = shopMobPhaseStart;
+      shopMobDragX = 0;
+      shopMobDragging = false;
+      hideShopBadge();
+      shopPlanetNodes.forEach(function (node) {
+        node.classList.remove('product-revealed');
+      });
+    }
+
+    /* Carrousel horizontal plat Mobile UNIQUEMENT (sans perspective ni effet planète, juste le soleil en fond) */
+    function renderShopMobileFlat(now) {
+      var n = SHOP_PRODUCTS.length;
+      if (!n || !shopPlanetNodes.length) return;
+      var offX = getShopMobOffscreenX();
+      var dt = Math.min(80, Math.max(0, now - (shopPhaseLastTick || now)));
+      shopPhaseLastTick = now;
+
+      var x = 0;
+      var y = 0;
+      var op = 1;
+
+      if (shopMobDragging) {
+        x = shopMobDragX;
+        op = Math.max(0.35, 1 - Math.abs(shopMobDragX) / (offX * 0.85));
+      } else if (shopMobPhase === 'entering') {
+        var tIn = Math.min(1, (now - shopMobPhaseStart) / Math.max(1, SHOP_MOB_ENTER_MS));
+        var easeIn = 1 - Math.pow(1 - tIn, 3);
+        var startX = shopMobDir >= 0 ? offX : -offX;
+        x = startX * (1 - easeIn);
+        op = Math.min(1, tIn * 4);
+        if (tIn >= 1) {
+          shopMobPhase = 'stopped';
+          shopMobStopAccum = 0;
+          x = 0;
+          op = 1;
+          if (shopPlanetNodes[shopCurrentIdx]) {
+            shopPlanetNodes[shopCurrentIdx].classList.add('product-revealed');
+          }
+          showShopBadge();
+        }
+      } else if (shopMobPhase === 'stopped') {
+        x = 0;
+        y = Math.sin(now * 0.0028) * 4;
+        op = 1;
+        if (!shopModalOpen) {
+          shopMobStopAccum += dt;
+        }
+        if (shopMobStopAccum >= SHOP_MOB_STOP_MS) {
+          startShopMobExit(1, 0, now);
+        }
+      } else if (shopMobPhase === 'exiting') {
+        var tOut = Math.min(1, (now - shopMobPhaseStart) / Math.max(1, SHOP_MOB_EXIT_MS));
+        var easeOut = tOut * tOut * tOut;
+        var endX = shopMobDir >= 0 ? -offX : offX;
+        x = shopMobFromX + (endX - shopMobFromX) * easeOut;
+        op = Math.max(0, 1 - Math.pow(tOut, 2.2));
+        if (tOut >= 1) {
+          var nextIdx = (shopCurrentIdx + shopMobDir + n) % n;
+          startShopMobEnter(nextIdx, shopMobDir, now);
+          x = shopMobDir >= 0 ? offX : -offX;
+          op = 0;
+        }
+      }
+
+      for (var i = 0; i < shopPlanetNodes.length; i++) {
+        var node = shopPlanetNodes[i];
+        if (i === shopCurrentIdx) {
+          node.style.visibility = 'visible';
+          node.style.opacity = op.toFixed(3);
+          node.style.zIndex = '12';
+          node.style.filter = 'none';
+          node.classList.add('planet-clickable');
+          node.style.transform = 'translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, 0) scale(1)';
+        } else {
+          node.style.visibility = 'hidden';
+          node.style.opacity = '0';
+          node.style.zIndex = '1';
+          node.style.filter = 'none';
+          node.classList.remove('planet-clickable');
+          node.style.transform = 'translate3d(' + offX + 'px, 0px, 0) scale(1)';
+        }
       }
     }
 
@@ -5905,6 +6203,10 @@
 
     function goShopPlanet(delta) {
       if (!SHOP_PRODUCTS.length) return;
+      if (IS_MOBILE) {
+        startShopMobExit(delta >= 0 ? 1 : -1, shopMobDragX || 0, performance.now());
+        return;
+      }
       var n = SHOP_PRODUCTS.length;
       var baseIdx = (shopPhase === 'orbiting') ? shopTargetIdx : shopCurrentIdx;
       var nextIdx = (baseIdx + delta + n) % n;
@@ -5954,6 +6256,14 @@
 
     function tickShopAnimation(now) {
       if (!shopActive) return;
+
+      /* Mobile : carrousel horizontal plat (arrivée droite → arrêt → départ gauche, même avec 1 produit) */
+      if (IS_MOBILE) {
+        renderShopMobileFlat(now);
+        shopRafId = requestAnimationFrame(tickShopAnimation);
+        return;
+      }
+
       var n = Math.max(1, SHOP_PRODUCTS.length);
 
       /* Produit unique : orbite continue fluide et majestueuse autour du soleil (se met en pause au survol / modale ouverte) */
@@ -6068,26 +6378,37 @@
 
       if (inSection && !shopActive) {
         shopActive = true;
-        syncShopOrbitRing();
-        if (SHOP_PRODUCTS.length === 1) {
-          shopCurrentIdx = 0;
-          shopOrbitPos = 0.04;
-          shopPhase = 'stopped';
-          shopPhaseLastTick = performance.now();
-          if (shopPlanetNodes[0]) shopPlanetNodes[0].classList.add('product-revealed');
-          if (isShopMobileMode()) flashShopBadgeMobile(SHOP_BADGE_MOBILE_MS);
+        if (IS_MOBILE) {
           clearShopArrows();
+          startShopMobEnter(shopCurrentIdx, 1, performance.now());
+          renderShopMobileFlat(performance.now());
         } else {
-          shopOrbitPos = shopCurrentIdx - 0.85;
-          startOrbitTo(shopCurrentIdx, 'forward', 950);
-          showShopArrowsBriefly(SHOP_ARROWS_INTRO_MS);
+          syncShopOrbitRing();
+          if (SHOP_PRODUCTS.length === 1) {
+            shopCurrentIdx = 0;
+            shopOrbitPos = 0.04;
+            shopPhase = 'stopped';
+            shopPhaseLastTick = performance.now();
+            if (shopPlanetNodes[0]) shopPlanetNodes[0].classList.add('product-revealed');
+            if (isShopMobileMode()) flashShopBadgeMobile(SHOP_BADGE_MOBILE_MS);
+            clearShopArrows();
+          } else {
+            shopOrbitPos = shopCurrentIdx - 0.85;
+            startOrbitTo(shopCurrentIdx, 'forward', 950);
+            showShopArrowsBriefly(SHOP_ARROWS_INTRO_MS);
+          }
         }
         cancelAnimationFrame(shopRafId);
         shopRafId = requestAnimationFrame(tickShopAnimation);
       } else if (!inSection && shopActive) {
+        if (shopModalOpen && p >= SHOP_P_IN - 0.04 && p <= SHOP_P_OUT + 0.04) {
+          return;
+        }
         shopActive = false;
         shopHoveredIdx = -1;
         shopPausedByHover = false;
+        shopMobDragging = false;
+        shopMobDragX = 0;
         clearShopArrows();
         cancelAnimationFrame(shopRafId);
         shopRafId = null;
@@ -6142,7 +6463,7 @@
             return;
           }
           if (!shopActive) return;
-          if (SHOP_PRODUCTS.length === 1 || (idx === shopCurrentIdx && shopPhase === 'stopped')) {
+          if (IS_MOBILE || SHOP_PRODUCTS.length === 1 || (idx === shopCurrentIdx && shopPhase === 'stopped')) {
             openShopModal(idx);
           } else {
             startOrbitTo(idx, 'auto', Math.round(SHOP_ORBIT_MS * 0.8));
@@ -6276,7 +6597,12 @@
       initShopAudioPlayer();
       syncShopOrbitRing();
       updateShopUIForIndex(0);
-      renderShopOrbit(performance.now());
+      if (IS_MOBILE) {
+        startShopMobEnter(0, 1, performance.now());
+        renderShopMobileFlat(performance.now());
+      } else {
+        renderShopOrbit(performance.now());
+      }
 
       /* Navigation horizontale par scroll / trackpad (deltaX ou Shift+Molette) */
       window.addEventListener('wheel', function (e) {
@@ -6305,6 +6631,8 @@
       var shopTouchStartX = null, shopTouchStartY = null, shopTouchLock = null, shopTouchHandled = false;
       window.addEventListener('touchstart', function (e) {
         if (!shopActive || shopModalOpen || !e.touches || e.touches.length !== 1) return;
+        var tgt = e.target;
+        if (tgt && tgt.closest && (tgt.closest('#burger-nav') || tgt.closest('#mute-btn') || tgt.closest('#shop-modal') || tgt.closest('#contact-modal'))) return;
         shopTouchStartX = e.touches[0].clientX;
         shopTouchStartY = e.touches[0].clientY;
         shopTouchLock = null;
@@ -6315,12 +6643,16 @@
         if (!shopActive || shopModalOpen || shopTouchStartX === null || !e.touches || e.touches.length !== 1) return;
         var dx = e.touches[0].clientX - shopTouchStartX;
         var dy = e.touches[0].clientY - shopTouchStartY;
-        if (!shopTouchLock && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
-          shopTouchLock = (Math.abs(dx) > Math.abs(dy) * 1.15) ? 'h' : 'v';
+        if (!shopTouchLock && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+          shopTouchLock = (Math.abs(dx) > Math.abs(dy) * 1.05) ? 'h' : 'v';
         }
         if (shopTouchLock === 'h') {
           e.preventDefault();
-          if (!shopTouchHandled && Math.abs(dx) >= 34) {
+          if (IS_MOBILE) {
+            shopMobDragging = true;
+            shopMobDragX = dx;
+            if (Math.abs(dx) > 12) shopSuppressNextClick = true;
+          } else if (!shopTouchHandled && Math.abs(dx) >= 34) {
             shopTouchHandled = true;
             shopSuppressNextClick = true;
             goShopPlanet(dx < 0 ? 1 : -1);
@@ -6329,16 +6661,26 @@
         }
       }, { passive: false });
 
-      window.addEventListener('touchend', function () {
+      function finishShopTouch() {
+        if (IS_MOBILE && shopMobDragging) {
+          var dragDist = shopMobDragX;
+          shopMobDragging = false;
+          if (Math.abs(dragDist) >= 42) {
+            shopSuppressNextClick = true;
+            startShopMobExit(dragDist < 0 ? 1 : -1, dragDist, performance.now());
+            setTimeout(function () { shopSuppressNextClick = false; }, 220);
+          } else {
+            shopMobDragX = 0;
+            setTimeout(function () { shopSuppressNextClick = false; }, 120);
+          }
+        }
         shopTouchStartX = null;
         shopTouchStartY = null;
         shopTouchLock = null;
-      }, { passive: true });
-      window.addEventListener('touchcancel', function () {
-        shopTouchStartX = null;
-        shopTouchStartY = null;
-        shopTouchLock = null;
-      }, { passive: true });
+      }
+
+      window.addEventListener('touchend', finishShopTouch, { passive: true });
+      window.addEventListener('touchcancel', finishShopTouch, { passive: true });
 
       /* Glisser horizontal à la souris sur Desktop */
       var shopMouseDownX = null, shopMouseDragged = false;
@@ -6375,6 +6717,9 @@
         backdrop.addEventListener('click', function (e) {
           if (e.target === backdrop) closeShopModal();
         });
+        backdrop.addEventListener('touchmove', function (e) {
+          if (e.target === backdrop) e.preventDefault();
+        }, { passive: false });
       }
 
       document.addEventListener('keydown', function (e) {
@@ -8881,6 +9226,18 @@
         }
         initGalaxyStars();
         if (galaxyActive) setGalaxyTouchLock(isTouchControlMode());
+        if (shopActive) {
+          if (IS_MOBILE) {
+            clearShopArrows();
+            startShopMobEnter(shopCurrentIdx, 1, performance.now());
+            renderShopMobileFlat(performance.now());
+          } else {
+            shopMobDragging = false;
+            shopMobDragX = 0;
+            syncShopOrbitRing();
+            renderShopOrbit(performance.now());
+          }
+        }
       }
       if (!IS_MOBILE || window.innerWidth !== lastResizeWidth) {
         lastResizeWidth = window.innerWidth;
