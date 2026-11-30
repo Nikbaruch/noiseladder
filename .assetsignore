@@ -1,0 +1,25 @@
+# Exclude backend code, config, local data, secrets, and paid/raw assets from public static CDN
+worker.js
+_worker.js
+wrangler.jsonc
+server.js
+package.json
+package-lock.json
+.env
+.env.*
+.env.example
+.gitignore
+.DS_Store
+.git/
+.agents/
+.vscode/
+data/
+node_modules/
+Stripe-products/
+assets-old/
+veryold/
+*.af
+brouillon*
+products/*.mp3
+products/*.wav
+!products/preview-*
