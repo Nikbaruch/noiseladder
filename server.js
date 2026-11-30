@@ -167,11 +167,12 @@ app.get('/api/config', (req, res) => {
 // Create Stripe Checkout Session (dynamic payment methods — never hardcode payment_method_types)
 app.post('/api/create-checkout-session', async (req, res) => {
   try {
-    const productId = (req.body && req.body.productId) || 'we-dont-want-to-knee';
-    const product = PRODUCTS_CATALOG[productId];
-    if (!product) {
+    const rawId = req.body && req.body.productId;
+    const productId = (typeof rawId === 'string' && rawId.trim()) ? rawId.trim() : 'we-dont-want-to-knee';
+    if (!Object.prototype.hasOwnProperty.call(PRODUCTS_CATALOG, productId)) {
       return res.status(404).json({ error: 'Unknown product' });
     }
+    const product = PRODUCTS_CATALOG[productId];
 
     const productData = {
       name: product.title,
@@ -218,7 +219,8 @@ app.post('/api/create-checkout-session', async (req, res) => {
 
 // Helper: verify paid status via webhook store first, falling back to Stripe retrieve API
 async function verifyPaidSession(sessionId) {
-  if (!sessionId || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+  const sessionPattern = isLiveMode ? /^cs_live_[A-Za-z0-9]+$/ : /^cs_test_[A-Za-z0-9]+$/;
+  if (!sessionId || !sessionPattern.test(sessionId)) {
     return null;
   }
   if (fulfilledOrders[sessionId] && fulfilledOrders[sessionId].paid) {
@@ -277,11 +279,22 @@ app.get('/api/download/:sessionId/:format', async (req, res) => {
   res.download(fileInfo.path, fileInfo.downloadName);
 });
 
-// Protect paid audio masters inside /products/ from direct unpaid public access
-// (public preview clips named preview-* remain accessible for the Shop audio player)
+// Protect paid audio masters, server files, order logs, and source files from direct public access
+// (public preview clips named preview-* and product PNG artwork remain accessible)
 app.use((req, res, next) => {
-  if (/^\/products\/(?!preview-).+\.(mp3|wav)$/i.test(req.path)) {
-    return res.status(403).send('Protected digital product — purchase required.');
+  let reqPath = req.path || '';
+  try {
+    reqPath = decodeURIComponent(reqPath);
+  } catch (err) {
+    return res.status(400).send('Bad Request.');
+  }
+  if (
+    /^\/products\/(?!preview-).+\.(mp3|wav)$/i.test(reqPath) ||
+    /^\/(data|node_modules|Stripe-products|\.git|\.agents|\.vscode)(\/|$)/i.test(reqPath) ||
+    /^\/(\.env.*|server\.js|package(-lock)?\.json)$/i.test(reqPath) ||
+    /\.af$/i.test(reqPath)
+  ) {
+    return res.status(403).send('Forbidden.');
   }
   next();
 });
