@@ -280,7 +280,7 @@ async function handleOrderStatus(url, env) {
   });
 }
 
-async function handleDownload(sessionId, format, env) {
+async function handleDownload(sessionId, format, env, ctx) {
   const fmt = String(format || '').toLowerCase();
   if (fmt !== 'mp3' && fmt !== 'wav') {
     return new Response('Format invalide', { status: 400 });
@@ -297,56 +297,45 @@ async function handleDownload(sessionId, format, env) {
   const fileInfo = product && product.files && product.files[fmt];
   if (!fileInfo) return new Response('Fichier audio introuvable.', { status: 404 });
 
-  // Option 1: Stream directly from private Cloudflare Workers KV (AUDIO_KV — 100% free tier)
+  // Option 1: Zero-copy streaming from private Cloudflare Workers KV (AUDIO_KV — 100% free tier)
   if (env && env.AUDIO_KV && fileInfo.kvPrefix && typeof env.AUDIO_KV.get === 'function') {
     const manifest = await env.AUDIO_KV.get(`manifest:${fileInfo.kvPrefix}`, 'json');
     if (manifest && Number(manifest.chunks) > 0 && Number(manifest.totalSize) > 0) {
+      const totalSize = Number(manifest.totalSize);
+      const totalChunks = Number(manifest.chunks);
+      const prefix = fileInfo.kvPrefix;
       const headers = new Headers();
       headers.set('Content-Type', fileInfo.contentType);
       headers.set('Content-Disposition', `attachment; filename="${fileInfo.downloadName}"`);
-      headers.set('Content-Length', String(manifest.totalSize));
+      headers.set('Content-Length', String(totalSize));
       headers.set('Cache-Control', 'private, no-store');
 
-      if (manifest.chunks === 1) {
-        const singleStream = await env.AUDIO_KV.get(`chunk:${fileInfo.kvPrefix}:0`, 'stream');
+      if (totalChunks === 1) {
+        const singleStream = await env.AUDIO_KV.get(`chunk:${prefix}:0`, 'stream');
         if (singleStream) {
           return new Response(singleStream, { status: 200, headers });
         }
       } else {
-        const totalChunks = Number(manifest.chunks);
-        const prefix = fileInfo.kvPrefix;
-        let idx = 0;
-        let activeReader = null;
-        const bodyStream = new ReadableStream({
-          async pull(controller) {
-            while (true) {
-              if (!activeReader) {
-                if (idx >= totalChunks) {
-                  controller.close();
-                  return;
-                }
-                const chunkStream = await env.AUDIO_KV.get(`chunk:${prefix}:${idx}`, 'stream');
-                idx++;
-                if (!chunkStream) {
-                  controller.error(new Error('Missing audio chunk'));
-                  return;
-                }
-                activeReader = chunkStream.getReader();
-              }
-              const { done, value } = await activeReader.read();
-              if (done) {
-                activeReader = null;
-                continue;
-              }
-              controller.enqueue(value);
-              return;
+        const streamImpl = (typeof FixedLengthStream === 'function')
+          ? new FixedLengthStream(totalSize)
+          : new TransformStream();
+        const { readable, writable } = streamImpl;
+        const pump = (async () => {
+          try {
+            for (let i = 0; i < totalChunks; i++) {
+              const chunkStream = await env.AUDIO_KV.get(`chunk:${prefix}:${i}`, 'stream');
+              if (!chunkStream) throw new Error(`Missing chunk ${i}`);
+              await chunkStream.pipeTo(writable, { preventClose: true });
             }
-          },
-          cancel() {
-            if (activeReader) return activeReader.cancel();
+            await writable.close();
+          } catch (err) {
+            try { await writable.abort(err); } catch (_) {}
           }
-        });
-        return new Response(bodyStream, { status: 200, headers });
+        })();
+        if (ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(pump);
+        }
+        return new Response(readable, { status: 200, headers });
       }
     }
   }
@@ -509,7 +498,7 @@ async function handleWebhook(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     let pathname = url.pathname || '';
     try {
@@ -561,32 +550,7 @@ export default {
 
     const dlMatch = pathname.match(/^\/api\/download\/([^/]+)\/([^/]+)$/);
     if (dlMatch && request.method === 'GET') {
-      return handleDownload(dlMatch[1], dlMatch[2], env);
-    }
-
-    // One-time admin KV uploader (strictly returns 404 whenever ADMIN_UPLOAD_TOKEN secret is not set)
-    const upMatch = pathname.match(/^\/api\/admin\/kv-upload\/([a-zA-Z0-9:_-]+)$/);
-    if (upMatch && request.method === 'PUT') {
-      const expected = env && env.ADMIN_UPLOAD_TOKEN ? String(env.ADMIN_UPLOAD_TOKEN) : '';
-      if (!expected || !env || !env.AUDIO_KV) {
-        return new Response('Not Found', { status: 404 });
-      }
-      const auth = request.headers.get('Authorization') || '';
-      const provided = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-      if (provided.length !== expected.length) {
-        return new Response('Forbidden', { status: 403 });
-      }
-      let diff = 0;
-      for (let i = 0; i < expected.length; i++) diff |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
-      if (diff !== 0) return new Response('Forbidden', { status: 403 });
-
-      const key = upMatch[1];
-      if (!/^(manifest|chunk):[a-z0-9:_-]+$/.test(key)) {
-        return new Response('Bad Key', { status: 400 });
-      }
-      const data = await request.arrayBuffer();
-      await env.AUDIO_KV.put(key, data);
-      return jsonResponse({ ok: true, key, bytes: data.byteLength });
+      return handleDownload(dlMatch[1], dlMatch[2], env, ctx);
     }
 
     if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
