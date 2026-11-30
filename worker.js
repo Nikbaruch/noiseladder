@@ -12,12 +12,14 @@ const PRODUCTS_CATALOG = Object.freeze({
     imagePath: '/products/Vignette-knee.png',
     files: Object.freeze({
       mp3: Object.freeze({
+        kvPrefix: 'knee:mp3',
         r2Key: 'WeDidntWantToKnee.mp3',
         envUrlKey: 'DOWNLOAD_MP3_URL',
         downloadName: 'NoiseLadder-WeDidntWantToKnee.mp3',
         contentType: 'audio/mpeg'
       }),
       wav: Object.freeze({
+        kvPrefix: 'knee:wav',
         r2Key: 'WeDidntWantToKnee.wav',
         envUrlKey: 'DOWNLOAD_WAV_URL',
         downloadName: 'NoiseLadder-WeDidntWantToKnee.wav',
@@ -121,6 +123,12 @@ async function verifyPaidStripeSession(env, sessionId) {
 
 async function hasDigitalAsset(env, fileInfo) {
   if (!fileInfo) return false;
+  if (env && env.AUDIO_KV && fileInfo.kvPrefix && typeof env.AUDIO_KV.get === 'function') {
+    try {
+      const manifest = await env.AUDIO_KV.get(`manifest:${fileInfo.kvPrefix}`, 'json');
+      if (manifest && Number(manifest.chunks) > 0 && Number(manifest.totalSize) > 0) return true;
+    } catch (_) {}
+  }
   if (env && env.PRODUCTS_BUCKET && typeof env.PRODUCTS_BUCKET.head === 'function') {
     try {
       const obj = await env.PRODUCTS_BUCKET.head(fileInfo.r2Key);
@@ -289,6 +297,61 @@ async function handleDownload(sessionId, format, env) {
   const fileInfo = product && product.files && product.files[fmt];
   if (!fileInfo) return new Response('Fichier audio introuvable.', { status: 404 });
 
+  // Option 1: Stream directly from private Cloudflare Workers KV (AUDIO_KV — 100% free tier)
+  if (env && env.AUDIO_KV && fileInfo.kvPrefix && typeof env.AUDIO_KV.get === 'function') {
+    const manifest = await env.AUDIO_KV.get(`manifest:${fileInfo.kvPrefix}`, 'json');
+    if (manifest && Number(manifest.chunks) > 0 && Number(manifest.totalSize) > 0) {
+      const headers = new Headers();
+      headers.set('Content-Type', fileInfo.contentType);
+      headers.set('Content-Disposition', `attachment; filename="${fileInfo.downloadName}"`);
+      headers.set('Content-Length', String(manifest.totalSize));
+      headers.set('Cache-Control', 'private, no-store');
+
+      if (manifest.chunks === 1) {
+        const singleStream = await env.AUDIO_KV.get(`chunk:${fileInfo.kvPrefix}:0`, 'stream');
+        if (singleStream) {
+          return new Response(singleStream, { status: 200, headers });
+        }
+      } else {
+        const totalChunks = Number(manifest.chunks);
+        const prefix = fileInfo.kvPrefix;
+        let idx = 0;
+        let activeReader = null;
+        const bodyStream = new ReadableStream({
+          async pull(controller) {
+            while (true) {
+              if (!activeReader) {
+                if (idx >= totalChunks) {
+                  controller.close();
+                  return;
+                }
+                const chunkStream = await env.AUDIO_KV.get(`chunk:${prefix}:${idx}`, 'stream');
+                idx++;
+                if (!chunkStream) {
+                  controller.error(new Error('Missing audio chunk'));
+                  return;
+                }
+                activeReader = chunkStream.getReader();
+              }
+              const { done, value } = await activeReader.read();
+              if (done) {
+                activeReader = null;
+                continue;
+              }
+              controller.enqueue(value);
+              return;
+            }
+          },
+          cancel() {
+            if (activeReader) return activeReader.cancel();
+          }
+        });
+        return new Response(bodyStream, { status: 200, headers });
+      }
+    }
+  }
+
+  // Option 2: Stream from Cloudflare R2 bucket binding (PRODUCTS_BUCKET)
   if (env && env.PRODUCTS_BUCKET && typeof env.PRODUCTS_BUCKET.get === 'function') {
     const obj = await env.PRODUCTS_BUCKET.get(fileInfo.r2Key);
     if (obj) {
@@ -499,6 +562,31 @@ export default {
     const dlMatch = pathname.match(/^\/api\/download\/([^/]+)\/([^/]+)$/);
     if (dlMatch && request.method === 'GET') {
       return handleDownload(dlMatch[1], dlMatch[2], env);
+    }
+
+    // One-time admin KV uploader (strictly returns 404 whenever ADMIN_UPLOAD_TOKEN secret is not set)
+    const upMatch = pathname.match(/^\/api\/admin\/kv-upload\/([a-zA-Z0-9:_-]+)$/);
+    if (upMatch && request.method === 'PUT') {
+      const expected = env && env.ADMIN_UPLOAD_TOKEN ? String(env.ADMIN_UPLOAD_TOKEN) : '';
+      if (!expected || !env || !env.AUDIO_KV) {
+        return new Response('Not Found', { status: 404 });
+      }
+      const auth = request.headers.get('Authorization') || '';
+      const provided = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+      if (provided.length !== expected.length) {
+        return new Response('Forbidden', { status: 403 });
+      }
+      let diff = 0;
+      for (let i = 0; i < expected.length; i++) diff |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
+      if (diff !== 0) return new Response('Forbidden', { status: 403 });
+
+      const key = upMatch[1];
+      if (!/^(manifest|chunk):[a-z0-9:_-]+$/.test(key)) {
+        return new Response('Bad Key', { status: 400 });
+      }
+      const data = await request.arrayBuffer();
+      await env.AUDIO_KV.put(key, data);
+      return jsonResponse({ ok: true, key, bytes: data.byteLength });
     }
 
     if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {

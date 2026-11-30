@@ -1,7 +1,23 @@
 {
   "name": "noiseladder",
   "main": "worker.js",
-  "compatibility_date": "2026-01-01",
+  "compatibility_date": "2026-11-30",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ORDERS_KV",
+      "id": "caab60eca89c40aab35089792d938a96"
+    },
+    {
+      "binding": "AUDIO_KV",
+      "id": "fdcb6f2d325c43458e4e8a902178bbb9"
+    }
+  ],
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
