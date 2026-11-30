@@ -151,24 +151,36 @@
         .then(data => {
           if (data && data.paid) {
             titleEl.textContent = data.title || "WE DON'T WANT TO KNEE";
-            msgEl.textContent = 'Paiement validé ! Téléchargez vos fichiers haute qualité ci-dessous :';
             if (data.artwork) {
               artEl.src = data.artwork;
               artEl.style.display = 'block';
             }
-            if (data.downloads && data.downloads.mp3) {
+            const hasMp3 = Boolean(data.downloads && data.downloads.mp3);
+            const hasWav = Boolean(data.downloads && data.downloads.wav);
+            if (hasMp3) {
               dlMp3.href = data.downloads.mp3;
               dlMp3.style.display = 'block';
             } else {
               dlMp3.style.display = 'none';
             }
-            if (data.downloads && data.downloads.wav) {
+            if (hasWav) {
               dlWav.href = data.downloads.wav;
               dlWav.style.display = 'block';
             } else {
               dlWav.style.display = 'none';
             }
-            dlBox.style.display = 'flex';
+            if (hasMp3 || hasWav) {
+              msgEl.textContent = 'Paiement validé ! Téléchargez vos fichiers haute qualité ci-dessous :';
+              dlBox.style.display = 'flex';
+            } else {
+              msgEl.textContent = 'Paiement validé ! Conservez votre référence ci-dessous — vos liens MP3 + WAV sont en cours de mise en ligne, contactez Noise Ladder pour les recevoir immédiatement.';
+              dlBox.style.display = 'none';
+            }
+          } else if (data && data.configured === false) {
+            titleEl.textContent = "WE DON'T WANT TO KNEE";
+            artEl.src = '/products/Vignette-knee.png';
+            artEl.style.display = 'block';
+            msgEl.textContent = 'Paiement reçu par Stripe ! Conservez votre référence ci-dessous pour recevoir vos fichiers MP3 + WAV.';
           } else if (attempts < 5) {
             attempts++;
             msgEl.textContent = 'Confirmation du paiement en cours...';

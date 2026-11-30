@@ -26,6 +26,7 @@ const PRODUCTS_CATALOG = {
     description: "We Don't Want To Knee — Noise Ladder (MP3 + master studio WAV inclus)",
     unitAmount: 100, // 1.00 EUR
     currency: 'eur',
+    livePriceId: 'price_1UhQMkB6EZCrZbDxJVx2NvLe',
     isPhysical: false,
     imagePath: '/products/Vignette-knee.png',
     files: {
@@ -183,17 +184,19 @@ app.post('/api/create-checkout-session', async (req, res) => {
       productData.images = [`${domain}${product.imagePath}`];
     }
 
-    const sessionConfig = {
-      line_items: [
-        {
+    const lineItem = (isLiveMode && product.livePriceId)
+      ? { price: product.livePriceId, quantity: 1 }
+      : {
           price_data: {
             currency: product.currency,
             product_data: productData,
             unit_amount: product.unitAmount
           },
           quantity: 1
-        }
-      ],
+        };
+
+    const sessionConfig = {
+      line_items: [lineItem],
       mode: 'payment',
       success_url: `${domain}/success.html?type=payment&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${domain}/cancel.html`,

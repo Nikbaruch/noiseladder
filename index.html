@@ -5486,7 +5486,7 @@
         description: "We Don't Want To Knee — Noise Ladder. Téléchargement haute qualité inclus juste après paiement Stripe : fichier MP3 + master studio WAV.",
         previewAudio: 'products/preview-knee.m4a',
         previewTitle: "WE DON'T WANT TO KNEE (FULL TRACK)",
-        stripeUrl: ''
+        stripeUrl: 'https://buy.stripe.com/fZuaEW9bo86ybD6bsU0sU0a'
       }
     ];
     /* ▲ FIN ZONE D'AJUSTEMENT MANUEL SHOP */
@@ -6197,10 +6197,9 @@
       var buyBtnEl = document.getElementById('sp-buy-btn');
       if (buyBtnEl) {
         buyBtnEl.addEventListener('click', function (e) {
-          var directUrl = buyBtnEl.dataset.directUrl || '';
-          if (directUrl) return; /* Lien Stripe Payment Link direct */
           e.preventDefault();
           e.stopPropagation();
+          var directUrl = buyBtnEl.dataset.directUrl || '';
           var productId = buyBtnEl.dataset.productId || (SHOP_PRODUCTS[0] && SHOP_PRODUCTS[0].id);
           if (!productId) return;
           var origLabel = buyBtnEl.textContent;
@@ -6211,20 +6210,33 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ productId: productId })
           })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-              if (data && data.url) {
-                window.location.href = data.url;
-              } else {
-                buyBtnEl.textContent = origLabel;
-                buyBtnEl.style.pointerEvents = '';
-                alert('Erreur Stripe Checkout : ' + ((data && data.error) || 'impossible de créer la session.'));
-              }
+            .then(function (r) {
+              return r.json().catch(function () { return {}; }).then(function (data) {
+                return { ok: r.ok, data: data };
+              });
             })
-            .catch(function () {
+            .then(function (res) {
+              if (res.ok && res.data && res.data.url) {
+                window.location.href = res.data.url;
+                return;
+              }
+              var fallback = (res.data && res.data.fallbackUrl) || directUrl;
+              if (fallback) {
+                window.location.href = fallback;
+                return;
+              }
               buyBtnEl.textContent = origLabel;
               buyBtnEl.style.pointerEvents = '';
-              alert('Serveur Stripe indisponible. Lance node server.js ou ajoute un Payment Link Stripe dans SHOP_PRODUCTS.');
+              alert('Erreur Stripe Checkout : ' + ((res.data && res.data.error) || 'impossible de créer la session.'));
+            })
+            .catch(function () {
+              if (directUrl) {
+                window.location.href = directUrl;
+                return;
+              }
+              buyBtnEl.textContent = origLabel;
+              buyBtnEl.style.pointerEvents = '';
+              alert('Serveur Stripe indisponible. Réessayez dans un instant.');
             });
         });
       }
