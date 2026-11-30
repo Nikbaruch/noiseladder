@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/server.js",
+    "/package.json",
+    "/package-lock.json",
+    "/data/*",
+    "/Stripe-products/*"
+  ],
+  "exclude": []
+}
