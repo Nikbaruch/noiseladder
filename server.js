@@ -23,7 +23,7 @@ const PRODUCTS_CATALOG = {
   'we-dont-want-to-knee': {
     id: 'we-dont-want-to-knee',
     title: "DIGITAL TRACK — We Don't Want To Knee",
-    description: "We Don't Want To Knee — Noise Ladder (MP3 + master studio WAV inclus)",
+    description: "We Don't Want To Knee — Noise Ladder (MP3 + Studio Master WAV included)",
     unitAmount: 100, // 1.00 EUR
     currency: 'eur',
     livePriceId: 'price_1UhQMkB6EZCrZbDxJVx2NvLe',
@@ -246,7 +246,7 @@ app.get('/api/order-status', async (req, res) => {
   const sessionId = String(req.query.session_id || '');
   const order = await verifyPaidSession(sessionId);
   if (!order) {
-    return res.status(404).json({ paid: false, error: 'Commande introuvable' });
+    return res.status(404).json({ paid: false, error: 'Order not found' });
   }
   if (!order.paid) {
     return res.json({ paid: false, status: order.status || 'unpaid' });
@@ -268,16 +268,16 @@ app.get('/api/order-status', async (req, res) => {
 app.get('/api/download/:sessionId/:format', async (req, res) => {
   const { sessionId, format } = req.params;
   if (format !== 'mp3' && format !== 'wav') {
-    return res.status(400).send('Format invalide');
+    return res.status(400).send('Invalid format');
   }
   const order = await verifyPaidSession(sessionId);
   if (!order || !order.paid) {
-    return res.status(403).send('Paiement requis pour télécharger ce fichier.');
+    return res.status(403).send('Payment required to download this file.');
   }
   const product = PRODUCTS_CATALOG[order.productId] || PRODUCTS_CATALOG['we-dont-want-to-knee'];
   const fileInfo = product && product.files && product.files[format];
   if (!fileInfo || !fs.existsSync(fileInfo.path)) {
-    return res.status(404).send('Fichier audio introuvable sur le serveur.');
+    return res.status(404).send('Audio file not found on server.');
   }
   res.download(fileInfo.path, fileInfo.downloadName);
 });

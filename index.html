@@ -267,6 +267,7 @@
       width: 100%;
       height: 100%;
       z-index: 0;
+      background: linear-gradient(180deg, #1a4a8e 0%, #5ba3d9 50%, #c8a97a 100%);
     }
 
     #stars-canvas {
@@ -3883,28 +3884,45 @@
     }
 
     /* ═══════════════════════════════════════════════════════════
-       ÉCRAN DE CHARGEMENT D'ENTRÉE (PRELOADER NOISE LADDER)
-       - Fond transparent flouté (pas noir) qui se défloute progressivement
-       - Lettres mobile-noise-letters.png centrées remplies de bruit blanc animé
-       - Animation de dézoom vers la position exacte des lettres sur le sol
+       ENTRY CURTAIN ANIMATION (NOISE LADDER)
+       - Neutral IDs (#nl-entry-*) to avoid adblock/Brave Shields false positives
+       - Progressive transparent unblur + white-noise letters fill (Canvas + CSS SVG fallback)
+       - Dezoom landing to exact ground letters position + pure-CSS failsafe
        ═══════════════════════════════════════════════════════════ */
-    body.is-preloading #noise-letters-img {
+    body.nl-entering #noise-letters-img {
       opacity: 0;
     }
 
-    /* L'ombre portée au sol reste cachée tant que les lettres flottent au centre,
-       puis apparaît en fondu sur le sable pendant leur atterrissage */
-    body.is-preloading:not(.preloader-landing) #noise-letters-shadow {
+    body.nl-entering:not(.nl-entry-landing) #noise-letters-shadow {
       opacity: 0;
       transition: none;
     }
 
-    body.preloader-landing #noise-letters-shadow {
+    body.nl-entry-landing #noise-letters-shadow {
       opacity: var(--nl-shadow-opacity, 1);
       transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
     }
 
-    #site-preloader {
+    @keyframes nlEntryFailsafe {
+      0%, 88% { opacity: 1; visibility: visible; pointer-events: auto; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+
+    @keyframes nlLettersFailsafe {
+      0%, 88% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    body.nl-entering:not(.nl-entry-js-ok) #nl-entry-curtain {
+      animation: nlEntryFailsafe 4.6s ease forwards;
+    }
+
+    body.nl-entering:not(.nl-entry-js-ok) #noise-letters-img,
+    body.nl-entering:not(.nl-entry-js-ok) #noise-letters-shadow {
+      animation: nlLettersFailsafe 4.6s ease forwards;
+    }
+
+    #nl-entry-curtain {
       position: fixed;
       inset: 0;
       z-index: 2000;
@@ -3913,12 +3931,12 @@
       user-select: none;
     }
 
-    #site-preloader.preloader-done {
+    #nl-entry-curtain.nl-entry-done {
       display: none;
       pointer-events: none;
     }
 
-    #preloader-backdrop {
+    #nl-entry-blur {
       position: absolute;
       inset: 0;
       background: rgba(255, 255, 255, 0.02);
@@ -3928,7 +3946,7 @@
       will-change: backdrop-filter, opacity;
     }
 
-    #site-preloader.preloader-flying #preloader-backdrop {
+    #nl-entry-curtain.nl-entry-flying #nl-entry-blur {
       transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 0.85s ease, -webkit-backdrop-filter 0.85s ease;
       opacity: 0;
       backdrop-filter: blur(0px) !important;
@@ -3936,7 +3954,7 @@
       pointer-events: none;
     }
 
-    #preloader-logo {
+    #nl-entry-logo {
       position: fixed;
       left: 50%;
       top: 50%;
@@ -3950,17 +3968,17 @@
     }
 
     @media (max-width: 768px) {
-      #preloader-logo {
+      #nl-entry-logo {
         width: min(90vw, calc(44vh * var(--nl-ratio, 1.824)));
       }
     }
 
-    #site-preloader.preloader-flying #preloader-logo {
+    #nl-entry-curtain.nl-entry-flying #nl-entry-logo {
       transition: transform 0.92s cubic-bezier(0.22, 1, 0.36, 1), filter 0.75s ease;
       filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0));
     }
 
-    #preloader-letters-base {
+    #nl-entry-base {
       display: block;
       width: 100%;
       height: 100%;
@@ -3969,8 +3987,8 @@
       -webkit-user-drag: none;
     }
 
-    /* Bruit blanc TV animé qui monte strictement à l'intérieur des lettres (masque PNG + multiply) */
-    #preloader-letters-noise-wrap {
+    /* Animated TV white noise rising strictly inside the letters (PNG mask + multiply) */
+    #nl-entry-noise-wrap {
       position: absolute;
       inset: 0;
       -webkit-mask-image: url("assets/mobile-noise-letters.png");
@@ -3987,11 +4005,11 @@
       transition: opacity 0.65s ease;
     }
 
-    #site-preloader.preloader-flying #preloader-letters-noise-wrap {
+    #nl-entry-curtain.nl-entry-flying #nl-entry-noise-wrap {
       opacity: 0;
     }
 
-    #preloader-noise-canvas {
+    #nl-entry-noise-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -4002,7 +4020,47 @@
       -webkit-clip-path: inset(100% 0 0 0);
     }
 
-    #preloader-pct {
+    /* Zero-Canvas pure CSS/SVG TV noise fallback (activates automatically if Brave blocks Canvas 2D) */
+    #nl-entry-noise-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      clip-path: inset(100% 0 0 0);
+      -webkit-clip-path: inset(100% 0 0 0);
+    }
+
+    #nl-entry-noise-fallback::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0px, rgba(0, 0, 0, 0.24) 1px, transparent 1px, transparent 3px),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.2' intercept='-0.55'/%3E%3CfeFuncG type='linear' slope='2.2' intercept='-0.55'/%3E%3CfeFuncB type='linear' slope='2.2' intercept='-0.55'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 100% 100%, 120px 120px;
+      animation: nlNoiseJitter 0.22s steps(1) infinite;
+    }
+
+    @keyframes nlNoiseJitter {
+      0% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-9%, 6%, 0); }
+      40% { transform: translate3d(7%, -8%, 0); }
+      60% { transform: translate3d(-6%, -7%, 0); }
+      80% { transform: translate3d(8%, 9%, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    #nl-entry-noise-wrap.use-css-noise #nl-entry-noise-canvas {
+      display: none;
+    }
+
+    #nl-entry-noise-wrap.use-css-noise #nl-entry-noise-fallback {
+      display: block;
+    }
+
+    #nl-entry-pct {
       position: absolute;
       left: 50%;
       top: calc(100% + 18px);
@@ -4020,23 +4078,31 @@
       pointer-events: none;
     }
 
-    #site-preloader.preloader-flying #preloader-pct {
+    #nl-entry-curtain.nl-entry-flying #nl-entry-pct {
       opacity: 0;
     }
   </style>
+  <noscript>
+    <style>
+      #nl-entry-curtain { display: none !important; pointer-events: none !important; }
+      body.nl-entering #noise-letters-img,
+      body.nl-entering #noise-letters-shadow { opacity: 1 !important; animation: none !important; }
+    </style>
+  </noscript>
 </head>
 
-<body class="is-preloading">
+<body class="nl-entering">
 
-  <!-- Écran de chargement d'entrée : fond flou progressif + lettres NOISE LADDER au bruit blanc + dézoom -->
-  <div id="site-preloader" aria-label="Chargement de Noise Ladder">
-    <div id="preloader-backdrop"></div>
-    <div id="preloader-logo">
-      <img id="preloader-letters-base" src="assets/mobile-noise-letters.png" alt="NOISE LADDER">
-      <div id="preloader-letters-noise-wrap">
-        <canvas id="preloader-noise-canvas" width="228" height="125"></canvas>
+  <!-- Entry curtain: blurred transparent backdrop + white-noise letters + dezoom to ground -->
+  <div id="nl-entry-curtain" aria-label="Loading Noise Ladder">
+    <div id="nl-entry-blur"></div>
+    <div id="nl-entry-logo">
+      <img id="nl-entry-base" src="assets/mobile-noise-letters.png" alt="NOISE LADDER">
+      <div id="nl-entry-noise-wrap">
+        <canvas id="nl-entry-noise-canvas" width="228" height="125"></canvas>
+        <div id="nl-entry-noise-fallback" aria-hidden="true"></div>
       </div>
-      <div id="preloader-pct">0%</div>
+      <div id="nl-entry-pct">0%</div>
     </div>
   </div>
 
@@ -4134,11 +4200,11 @@
     </div>
   </div>
   <div id="galaxy-score" aria-live="polite">SCORE 0000</div>
-  <button type="button" id="gm-mob-exit" aria-label="Redescendre sur l'échelle">▼ ÉCHELLE</button>
-  <div id="galaxy-mobile-hint" aria-hidden="true">GLISSE POUR VOLER · 🔥 POUR TIRER</div>
-  <div id="galaxy-mobile-controls" aria-label="Contrôles mobiles Galaxie">
-    <button type="button" class="gm-mob-btn" id="gm-mob-boost" aria-label="Accélérer (Turbo)">⚡ BOOST</button>
-    <button type="button" class="gm-mob-btn gm-mob-fire" id="gm-mob-fire" aria-label="Tirer un laser">🔥 TIR</button>
+  <button type="button" id="gm-mob-exit" aria-label="Return to ladder">▼ LADDER</button>
+  <div id="galaxy-mobile-hint" aria-hidden="true">DRAG TO FLY · 🔥 TO FIRE</div>
+  <div id="galaxy-mobile-controls" aria-label="Galaxy mobile controls">
+    <button type="button" class="gm-mob-btn" id="gm-mob-boost" aria-label="Speed boost (Turbo)">⚡ BOOST</button>
+    <button type="button" class="gm-mob-btn gm-mob-fire" id="gm-mob-fire" aria-label="Fire laser">🔥 FIRE</button>
   </div>
 
   <!-- Formulaire de Contact centré (s'ouvre au clic sur l'étoile Mail) -->
@@ -4178,10 +4244,10 @@
       <div class="sp-layout">
         <div class="sp-img-frame" id="sp-img-frame">
           <button type="button" id="sp-img-prev" class="sp-img-arrow"
-            aria-label="Image précédente">&#9664;&#xFE0E;</button>
+            aria-label="Previous image">&#9664;&#xFE0E;</button>
           <img id="sp-img" src="products/Vignette-knee.png" alt="We Don't Want To Knee">
           <button type="button" id="sp-img-next" class="sp-img-arrow"
-            aria-label="Image suivante">&#9654;&#xFE0E;</button>
+            aria-label="Next image">&#9654;&#xFE0E;</button>
           <div id="sp-img-counter" aria-live="polite">1 / 2</div>
         </div>
 
@@ -4193,8 +4259,8 @@
 
           <div id="sp-desc"></div>
 
-          <div id="sp-audio-player" aria-label="Écouter le morceau">
-            <button type="button" id="sp-audio-play" class="cp-btn" aria-label="Lire ou mettre en pause le morceau">
+          <div id="sp-audio-player" aria-label="Listen to track">
+            <button type="button" id="sp-audio-play" class="cp-btn" aria-label="Play or pause track">
               <svg id="sp-audio-play-icon" viewBox="0 0 24 24">
                 <polygon points="6,4 20,12 6,20" />
               </svg>
@@ -4204,11 +4270,11 @@
                 <span id="sp-audio-label">WE DON'T WANT TO KNEE</span>
                 <span id="sp-audio-time">0:00 / 8:22</span>
               </div>
-              <div id="sp-audio-progress-wrap" title="Cliquer ou glisser pour avancer dans le morceau">
+              <div id="sp-audio-progress-wrap" title="Click or drag to seek">
                 <div id="sp-audio-track">
                   <div id="sp-audio-progress-bar"></div>
                 </div>
-                <input type="range" id="sp-audio-seek" min="0" max="1000" step="1" value="0" aria-label="Position dans le morceau">
+                <input type="range" id="sp-audio-seek" min="0" max="1000" step="1" value="0" aria-label="Track position">
               </div>
             </div>
           </div>
@@ -4234,11 +4300,11 @@
       </div>
       <div id="video-click-overlay"></div>
       <div id="file-protocol-warning">
-        <div>⚠️ <strong>Mode fichier local (file://) détecté</strong><br>YouTube bloque l'intégration vidéo (Erreur 153)
-          lorsque le fichier est ouvert directement depuis le disque dur sans serveur HTTP. Testez via <em>Live Server
-            (localhost)</em> ou sur <em>noiseladder.com</em>.</div>
+        <div>⚠️ <strong>Local file mode (file://) detected</strong><br>YouTube blocks video embeds (Error 153)
+          when the file is opened directly from disk without an HTTP server. Test via <em>Live Server
+            (localhost)</em> or on <em>noiseladder.com</em>.</div>
         <a id="file-protocol-yt-link" href="https://www.youtube.com/watch?v=qzc1qIGHP44" target="_blank"
-          rel="noopener">Ouvrir la vidéo sur YouTube ↗</a>
+          rel="noopener">Open video on YouTube ↗</a>
       </div>
       <div id="video-pause-icon">
         <svg viewBox="0 0 24 24">
@@ -4291,10 +4357,10 @@
       </svg>
       <div id="shop-sun"><img src="assets/sun.png" alt=""></div>
       <div id="shop-planet-badge">DIGITAL TRACK · 1 €</div>
-      <button type="button" id="shop-nav-prev" class="shop-nav-arrow" aria-label="Produit précédent">
+      <button type="button" id="shop-nav-prev" class="shop-nav-arrow" aria-label="Previous product">
         <span class="shop-arrow-glyph" aria-hidden="true">&#9664;&#xFE0E;</span>
       </button>
-      <button type="button" id="shop-nav-next" class="shop-nav-arrow" aria-label="Produit suivant">
+      <button type="button" id="shop-nav-next" class="shop-nav-arrow" aria-label="Next product">
         <span class="shop-arrow-glyph" aria-hidden="true">&#9654;&#xFE0E;</span>
       </button>
     </div>
@@ -4383,7 +4449,16 @@
     var CLOUD_EASE_IN = 3, CLOUD_EASE_OUT = 2;
     var CLOUD_DRAG_THRESHOLD = 6; /* px avant de basculer du clic Play/Pause au déplacement à la souris (desktop) */
 
-    var skyCanvas = document.getElementById('sky-canvas'), skyCtx = skyCanvas.getContext('2d');
+    function getSafe2DContext(canvas) {
+      if (!canvas || typeof canvas.getContext !== 'function') return null;
+      try {
+        return canvas.getContext('2d');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    var skyCanvas = document.getElementById('sky-canvas'), skyCtx = getSafe2DContext(skyCanvas);
     var SKY_ZONES = [
       [0.00, '#1a4a8e', '#5ba3d9', '#c8a97a'],
       [0.20, '#1a4a8e', '#4a90c4', '#b8955a'],
@@ -4418,40 +4493,56 @@
     }
 
     function drawSky(p) {
-      var W = skyCanvas.width = window.innerWidth, H = skyCanvas.height = window.innerHeight;
-      var c = getSkyColors(p), g = skyCtx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, c.top);
-      g.addColorStop(0.5, c.mid);
-      g.addColorStop(1, c.bottom);
-      skyCtx.fillStyle = g;
-      skyCtx.fillRect(0, 0, W, H);
-      if (p < 0.5) {
-        var so = Math.max(0, (0.5 - p) / 0.5) * 0.6;
-        var ghEl = document.getElementById('ground');
-        var gh = ghEl ? ghEl.offsetHeight : 519;
-        var sy = H - gh - 20;
-        var sg = skyCtx.createRadialGradient(W / 2, sy, 0, W / 2, sy, W * 0.3);
-        sg.addColorStop(0, 'rgba(255,210,80,' + (so * 0.5) + ')');
-        sg.addColorStop(0.4, 'rgba(255,150,30,' + (so * 0.3) + ')');
-        sg.addColorStop(1, 'transparent');
-        skyCtx.fillStyle = sg;
+      if (!skyCanvas) return;
+      var c = getSkyColors(p);
+      if (!skyCtx) {
+        skyCanvas.style.background = 'linear-gradient(180deg, ' + c.top + ' 0%, ' + c.mid + ' 50%, ' + c.bottom + ' 100%)';
+        return;
+      }
+      try {
+        var W = skyCanvas.width = window.innerWidth, H = skyCanvas.height = window.innerHeight;
+        var g = skyCtx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, c.top);
+        g.addColorStop(0.5, c.mid);
+        g.addColorStop(1, c.bottom);
+        skyCtx.fillStyle = g;
         skyCtx.fillRect(0, 0, W, H);
+        if (p < 0.5) {
+          var so = Math.max(0, (0.5 - p) / 0.5) * 0.6;
+          var ghEl = document.getElementById('ground');
+          var gh = ghEl ? ghEl.offsetHeight : 519;
+          var sy = H - gh - 20;
+          var sg = skyCtx.createRadialGradient(W / 2, sy, 0, W / 2, sy, W * 0.3);
+          sg.addColorStop(0, 'rgba(255,210,80,' + (so * 0.5) + ')');
+          sg.addColorStop(0.4, 'rgba(255,150,30,' + (so * 0.3) + ')');
+          sg.addColorStop(1, 'transparent');
+          skyCtx.fillStyle = sg;
+          skyCtx.fillRect(0, 0, W, H);
+        }
+      } catch (e) {
+        skyCtx = null;
+        skyCanvas.style.background = 'linear-gradient(180deg, ' + c.top + ' 0%, ' + c.mid + ' 50%, ' + c.bottom + ' 100%)';
       }
     }
 
-    var starsCanvas = document.getElementById('stars-canvas'), starsCtx = starsCanvas.getContext('2d'), starsBuilt = false;
+    var starsCanvas = document.getElementById('stars-canvas'), starsCtx = getSafe2DContext(starsCanvas), starsBuilt = false;
     function buildStars() {
-      var W = starsCanvas.width = window.innerWidth, H = starsCanvas.height = window.innerHeight;
-      starsCtx.clearRect(0, 0, W, H);
-      var n = Math.floor(W * H / 1200);
-      for (var i = 0; i < n; i++) {
-        var x = Math.random() * W, y = Math.random() * H * 0.85, r = Math.random() * 1.4 + 0.3, b = 0.4 + Math.random() * 0.6;
-        starsCtx.beginPath();
-        starsCtx.arc(x, y, r, 0, Math.PI * 2);
-        starsCtx.fillStyle = 'rgba(255,255,255,' + b + ')';
-        starsCtx.fill();
+      if (!starsCanvas || !starsCtx) return;
+      try {
+        var W = starsCanvas.width = window.innerWidth, H = starsCanvas.height = window.innerHeight;
+        starsCtx.clearRect(0, 0, W, H);
+        var n = Math.floor(W * H / 1200);
+        for (var i = 0; i < n; i++) {
+          var x = Math.random() * W, y = Math.random() * H * 0.85, r = Math.random() * 1.4 + 0.3, b = 0.4 + Math.random() * 0.6;
+          starsCtx.beginPath();
+          starsCtx.arc(x, y, r, 0, Math.PI * 2);
+          starsCtx.fillStyle = 'rgba(255,255,255,' + b + ')';
+          starsCtx.fill();
+        }
+        starsBuilt = true;
+      } catch (e) {
+        starsCtx = null;
       }
-      starsBuilt = true;
     }
 
     function updateStars(p) {
@@ -4705,29 +4796,48 @@
 
     var OSC_FREQ_MIN = 55, OSC_FREQ_MAX = 1200, OSC_TYPE = 'sawtooth', OSC_GAIN = 0.18, OSC_FADE_MS = 80, OSC_STOP_DELAY = 120;
     var OSC = (function () {
-      var ctx = null, osc = null, gainNode = null, running = false, stopTimer = null;
-      function getCtx() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); return ctx; }
+      var ctx = null, osc = null, gainNode = null, running = false, stopTimer = null, unavailable = false;
+      function getCtx() {
+        if (unavailable) return null;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) { unavailable = true; return null; }
+          if (!ctx) ctx = new AC();
+          return ctx;
+        } catch (e) {
+          unavailable = true;
+          return null;
+        }
+      }
       function start() {
         if (running) return;
         var ac = getCtx();
-        if (ac.state === 'suspended') ac.resume();
-        gainNode = ac.createGain();
-        gainNode.gain.setValueAtTime(0, ac.currentTime);
-        gainNode.gain.linearRampToValueAtTime(OSC_GAIN, ac.currentTime + OSC_FADE_MS / 1000);
-        gainNode.connect(ac.destination);
-        osc = ac.createOscillator();
-        osc.type = OSC_TYPE;
-        osc.frequency.setValueAtTime(OSC_FREQ_MIN, ac.currentTime);
-        osc.connect(gainNode);
-        osc.start();
-        running = true;
+        if (!ac) return;
+        try {
+          if (ac.state === 'suspended') ac.resume();
+          gainNode = ac.createGain();
+          gainNode.gain.setValueAtTime(0, ac.currentTime);
+          gainNode.gain.linearRampToValueAtTime(OSC_GAIN, ac.currentTime + OSC_FADE_MS / 1000);
+          gainNode.connect(ac.destination);
+          osc = ac.createOscillator();
+          osc.type = OSC_TYPE;
+          osc.frequency.setValueAtTime(OSC_FREQ_MIN, ac.currentTime);
+          osc.connect(gainNode);
+          osc.start();
+          running = true;
+        } catch (e) {
+          running = false; osc = null; gainNode = null;
+        }
       }
       function stop() {
         if (!running || !gainNode) return;
         var ac = getCtx();
-        gainNode.gain.cancelScheduledValues(ac.currentTime);
-        gainNode.gain.setValueAtTime(gainNode.gain.value, ac.currentTime);
-        gainNode.gain.linearRampToValueAtTime(0, ac.currentTime + OSC_FADE_MS / 1000);
+        if (!ac) { running = false; osc = null; gainNode = null; return; }
+        try {
+          gainNode.gain.cancelScheduledValues(ac.currentTime);
+          gainNode.gain.setValueAtTime(gainNode.gain.value, ac.currentTime);
+          gainNode.gain.linearRampToValueAtTime(0, ac.currentTime + OSC_FADE_MS / 1000);
+        } catch (e) { }
         var g = gainNode, o = osc;
         setTimeout(function () { try { o.stop(); o.disconnect(); g.disconnect(); } catch (e) { } }, OSC_FADE_MS + 20);
         running = false; osc = null; gainNode = null;
@@ -4737,10 +4847,13 @@
         clearTimeout(stopTimer);
         if (!scrolling || p < 0.01) { stopTimer = setTimeout(stop, OSC_STOP_DELAY); return; }
         if (!running) start();
-        if (running && gainNode) {
+        if (running && gainNode && osc) {
           var ac = getCtx();
-          var freq = OSC_FREQ_MIN * Math.pow(OSC_FREQ_MAX / OSC_FREQ_MIN, p);
-          osc.frequency.setTargetAtTime(freq, ac.currentTime, 0.04);
+          if (!ac) return;
+          try {
+            var freq = OSC_FREQ_MIN * Math.pow(OSC_FREQ_MAX / OSC_FREQ_MIN, p);
+            osc.frequency.setTargetAtTime(freq, ac.currentTime, 0.04);
+          } catch (e) { }
         }
       }
       function sync() { if (SND.isMuted() && running) stop(); }
@@ -4934,7 +5047,7 @@
         item.candidateIdx = 0;
         item.audio.src = item.candidates[0];
         updateCloudPlayerUI('(MISSING ' + item.cfg.mp3 + ')');
-        console.warn('Fichier audio introuvable dans assets/ :', item.cfg.mp3);
+        console.warn('Audio file not found in assets/:', item.cfg.mp3);
       }
     }
 
@@ -5661,7 +5774,7 @@
         price: '1 €',
         amountInCents: 100,
         category: "WE DON'T WANT TO KNEE · MP3 + WAV",
-        description: "We Don't Want To Knee — Noise Ladder. Téléchargement haute qualité inclus juste après paiement Stripe : fichier MP3 + master studio WAV.",
+        description: "We Don't Want To Knee — Noise Ladder. High-quality instant download included right after Stripe checkout: MP3 + Studio Master WAV.",
         previewAudio: 'products/preview-knee.m4a',
         previewTitle: "WE DON'T WANT TO KNEE (FULL TRACK)",
         stripeUrl: 'https://buy.stripe.com/fZuaEW9bo86ybD6bsU0sU0a'
@@ -6548,7 +6661,7 @@
               }
               buyBtnEl.textContent = origLabel;
               buyBtnEl.style.pointerEvents = '';
-              alert('Erreur Stripe Checkout : ' + ((res.data && res.data.error) || 'impossible de créer la session.'));
+              alert('Stripe Checkout error: ' + ((res.data && res.data.error) || 'unable to create checkout session.'));
             })
             .catch(function () {
               if (directUrl) {
@@ -6557,7 +6670,7 @@
               }
               buyBtnEl.textContent = origLabel;
               buyBtnEl.style.pointerEvents = '';
-              alert('Serveur Stripe indisponible. Réessayez dans un instant.');
+              alert('Stripe server unavailable. Please try again in a moment.');
             });
         });
       }
@@ -6934,6 +7047,20 @@
     var playlistSatShown = false;
     var playlistSatTimer = null;
     var playlistBuilt = false;
+    var playlistThumbsHydrated = false;
+
+    function hydrateVideoThumbs() {
+      if (playlistThumbsHydrated) return;
+      playlistThumbsHydrated = true;
+      [desktopPlaylist, mobPlaylist].forEach(function (container) {
+        if (!container) return;
+        container.querySelectorAll('img[data-src]').forEach(function (img) {
+          if (!img.getAttribute('src') && img.dataset.src) {
+            img.src = img.dataset.src;
+          }
+        });
+      });
+    }
 
     /* Synchronise le son de la vidéo YouTube avec l'unique bouton de son principal (en haut à gauche) */
     function syncVideoSound() {
@@ -6968,7 +7095,10 @@
 
           var thumb = document.createElement('img');
           thumb.className = 'playlist-thumb';
-          thumb.src = 'https://img.youtube.com/vi/' + video.id + '/mqdefault.jpg';
+          thumb.loading = 'lazy';
+          thumb.decoding = 'async';
+          thumb.referrerPolicy = 'no-referrer';
+          thumb.dataset.src = 'https://i.ytimg.com/vi/' + video.id + '/mqdefault.jpg';
           thumb.alt = '';
 
           var title = document.createElement('div');
@@ -7006,6 +7136,7 @@
 
     function loadVideo(idx) {
       if (!SAT_PLAYLIST[idx] || !videoIframe) return;
+      hydrateVideoThumbs();
       currentVideoIdx = idx;
       videoPaused = false;
 
@@ -7015,7 +7146,7 @@
         fileYtLink.href = 'https://www.youtube.com/watch?v=' + SAT_PLAYLIST[idx].id;
       }
 
-      // Si ouvert en fichier local file://, YouTube bloque les embeds (Erreur 153)
+      // If opened from local file://, YouTube blocks embeds (Error 153)
       if (window.location.protocol === 'file:') {
         if (fileWarning) fileWarning.style.display = 'block';
       } else {
@@ -7028,7 +7159,7 @@
         ? '&origin=' + encodeURIComponent(window.location.origin)
         : '';
 
-      videoIframe.src = 'https://www.youtube.com/embed/' + SAT_PLAYLIST[idx].id
+      videoIframe.src = 'https://www.youtube-nocookie.com/embed/' + SAT_PLAYLIST[idx].id
         + '?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1' + originParam;
 
       videoIframe.onload = function () {
@@ -7217,7 +7348,7 @@
       if (!isFinite(ratio) || ratio <= 0) return;
       noiseLettersRatio = ratio;
       document.documentElement.style.setProperty('--nl-ratio', ratio.toFixed(6));
-      var noiseCanvas = document.getElementById('preloader-noise-canvas');
+      var noiseCanvas = document.getElementById('nl-entry-noise-canvas');
       if (noiseCanvas) {
         var targetW = Math.max(120, Math.round((noiseCanvas.height || 125) * ratio));
         if (noiseCanvas.width !== targetW) noiseCanvas.width = targetW;
@@ -7226,7 +7357,7 @@
     }
 
     function bindNoiseLettersRatioSync() {
-      ['noise-letters-img', 'preloader-letters-base'].forEach(function (id) {
+      ['noise-letters-img', 'nl-entry-base'].forEach(function (id) {
         var img = document.getElementById(id);
         if (!img) return;
         img.addEventListener('load', function () { syncNoiseLettersRatio(img); });
@@ -8496,7 +8627,7 @@
     function initGalaxySection() {
       galaxyLayer = document.getElementById('galaxy-layer');
       galaxyCanvas = document.getElementById('galaxy-canvas');
-      galaxyCtx = galaxyCanvas ? galaxyCanvas.getContext('2d') : null;
+      galaxyCtx = getSafe2DContext(galaxyCanvas);
       galaxyRocket = document.getElementById('galaxy-rocket');
       galaxyFlash = document.getElementById('gal-transform-flash');
       galaxyMusicZone = document.getElementById('galaxy-music-zone');
@@ -8875,24 +9006,39 @@
     }
 
     function jumpToGroundStart() {
-      if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual';
+      try {
+        if ('scrollRestoration' in history) {
+          history.scrollRestoration = 'manual';
+        }
+      } catch (e) { }
+      var scrollerEl = document.getElementById('scroller');
+      var maxSc = scrollerEl ? Math.max(0, scrollerEl.offsetHeight - window.innerHeight) : 0;
+      try {
+        window.scrollTo({ top: maxSc, left: 0, behavior: 'instant' });
+      } catch (e) {
+        try { window.scrollTo(0, maxSc); } catch (_) { }
       }
-      var maxSc = document.getElementById('scroller').offsetHeight - window.innerHeight;
-      window.scrollTo({ top: maxSc, left: 0, behavior: 'instant' });
     }
 
     /* ═══════════════════════════════════════════════════════════
-       PRELOADER D'ENTRÉE : BRUIT BLANC DANS LES LETTRES + DÉFLOUTAGE + DÉZOOM
+       ENTRY CURTAIN: WHITE NOISE IN LETTERS + UNBLUR + DEZOOM
+       Brave Shields hardened: neutral IDs, CSS SVG noise fallback,
+       decoupled from third-party window.load, error-isolated, watchdog.
        ═══════════════════════════════════════════════════════════ */
-    var PRELOADER_MIN_MS = 1150;  /* durée minimale du remplissage bruit blanc + défloutage (ms) */
-    var PRELOADER_MAX_MS = 5500;  /* filet de sécurité max pour ne jamais bloquer la page        */
-    var PRELOADER_FLY_MS = 920;   /* durée du dézoom vers la position finale sur le sol (ms)     */
-    var PRELOADER_MAX_BLUR = 28;  /* intensité du flou d'arrière-plan au départ (px)             */
+    var PRELOADER_MIN_MS = 1150;  /* minimum duration for white-noise fill + unblur (ms) */
+    var PRELOADER_MAX_MS = 3000;  /* safety max before guaranteed launch (ms)            */
+    var PRELOADER_FLY_MS = 920;   /* dezoom flight to ground letters (ms)                */
+    var PRELOADER_MAX_BLUR = 28;  /* starting backdrop blur intensity (px)               */
     var preloaderActive = true;
     var preloaderFinished = false;
-    var preloaderPageLoaded = false;
+    var preloaderDomReady = false;
     var preloaderInitDone = false;
+
+    function safeRun(fn) {
+      try {
+        fn();
+      } catch (e) { }
+    }
 
     function getNoiseLettersFinalRect() {
       var boxEl = document.getElementById('noise-letters-box');
@@ -8964,63 +9110,118 @@
     }
 
     function startSitePreloader() {
-      var overlay = document.getElementById('site-preloader');
-      var backdropEl = document.getElementById('preloader-backdrop');
-      var logoEl = document.getElementById('preloader-logo');
-      var noiseCanvas = document.getElementById('preloader-noise-canvas');
-      var noiseCtx = noiseCanvas ? noiseCanvas.getContext('2d') : null;
-      var pctEl = document.getElementById('preloader-pct');
-      if (!overlay || !logoEl || !noiseCanvas) {
+      var overlay = document.getElementById('nl-entry-curtain');
+      var backdropEl = document.getElementById('nl-entry-blur');
+      var logoEl = document.getElementById('nl-entry-logo');
+      var noiseWrap = document.getElementById('nl-entry-noise-wrap');
+      var noiseCanvas = document.getElementById('nl-entry-noise-canvas');
+      var noiseFallbackEl = document.getElementById('nl-entry-noise-fallback');
+      var pctEl = document.getElementById('nl-entry-pct');
+
+      var wheelHandler = null;
+      var hardWatchdogTimer = null;
+
+      function finishEntryCurtain() {
+        if (preloaderFinished) return;
         preloaderActive = false;
-        document.body.classList.remove('is-preloading');
+        preloaderFinished = true;
+        if (hardWatchdogTimer) {
+          clearTimeout(hardWatchdogTimer);
+          hardWatchdogTimer = null;
+        }
+        document.body.classList.remove('nl-entering');
+        document.body.classList.remove('nl-entry-landing');
+        if (overlay) overlay.classList.add('nl-entry-done');
+        if (wheelHandler) {
+          window.removeEventListener('wheel', wheelHandler);
+          wheelHandler = null;
+        }
+      }
+
+      document.body.classList.add('nl-entry-js-ok');
+
+      if (!overlay || !logoEl) {
+        finishEntryCurtain();
         return;
       }
 
-      /* Génère un vrai bruit blanc TV analogique (neige noir/blanc + fines lignes de balayage) */
-      var nW = noiseCanvas.width || 228;
-      var nH = noiseCanvas.height || 125;
-      var noiseImgData = (noiseCtx && noiseCtx.createImageData) ? noiseCtx.createImageData(nW, nH) : null;
+      /* Safe 2D canvas setup with automatic pure-CSS SVG noise fallback if Brave blocks Canvas */
+      var noiseCtx = getSafe2DContext(noiseCanvas);
+      var useCssNoise = !noiseCtx;
+      var nW = (noiseCanvas && noiseCanvas.width) || 228;
+      var nH = (noiseCanvas && noiseCanvas.height) || 125;
+      var noiseImgData = null;
+
+      function enableCssNoiseFallback() {
+        useCssNoise = true;
+        noiseCtx = null;
+        noiseImgData = null;
+        if (noiseWrap) noiseWrap.classList.add('use-css-noise');
+      }
+
+      if (noiseCtx) {
+        try {
+          noiseImgData = noiseCtx.createImageData ? noiseCtx.createImageData(nW, nH) : null;
+          if (!noiseImgData) enableCssNoiseFallback();
+        } catch (e) {
+          enableCssNoiseFallback();
+        }
+      } else {
+        enableCssNoiseFallback();
+      }
+
       var lastNoiseDrawAt = 0;
 
       function drawWhiteNoiseFrame(now) {
-        if (!noiseCtx) return;
-        if (now - lastNoiseDrawAt < 34) return; /* ~30 fps pour un grain TV nerveux et fluide */
+        if (useCssNoise || !noiseCtx || !noiseCanvas) return;
+        if (now - lastNoiseDrawAt < 34) return; /* ~30 fps analog TV grain */
         lastNoiseDrawAt = now;
-        var curW = noiseCanvas.width || 228;
-        var curH = noiseCanvas.height || 125;
-        if (curW !== nW || curH !== nH || !noiseImgData) {
-          nW = curW;
-          nH = curH;
-          noiseImgData = noiseCtx.createImageData ? noiseCtx.createImageData(nW, nH) : null;
-        }
-        if (!noiseImgData) return;
-        var buf = noiseImgData.data;
-        for (var y = 0; y < nH; y++) {
-          var scanDark = (y % 3 === 0) ? 0.78 : 1;
-          var rowOff = y * nW * 4;
-          for (var x = 0; x < nW; x++) {
-            var r = Math.random();
-            /* Contraste franc TV neige (noir profond + gris + éclats blancs) */
-            var v = r < 0.44 ? Math.floor(r * 140) : (r > 0.74 ? 255 : Math.floor(110 + r * 140));
-            v = Math.floor(v * scanDark);
-            var idx = rowOff + x * 4;
-            buf[idx] = v;
-            buf[idx + 1] = v;
-            buf[idx + 2] = v;
-            buf[idx + 3] = 255;
+        try {
+          var curW = noiseCanvas.width || 228;
+          var curH = noiseCanvas.height || 125;
+          if (curW !== nW || curH !== nH || !noiseImgData) {
+            nW = curW;
+            nH = curH;
+            noiseImgData = noiseCtx.createImageData ? noiseCtx.createImageData(nW, nH) : null;
           }
+          if (!noiseImgData) {
+            enableCssNoiseFallback();
+            return;
+          }
+          var buf = noiseImgData.data;
+          for (var y = 0; y < nH; y++) {
+            var scanDark = (y % 3 === 0) ? 0.78 : 1;
+            var rowOff = y * nW * 4;
+            for (var x = 0; x < nW; x++) {
+              var r = Math.random();
+              var v = r < 0.44 ? Math.floor(r * 140) : (r > 0.74 ? 255 : Math.floor(110 + r * 140));
+              v = Math.floor(v * scanDark);
+              var idx = rowOff + x * 4;
+              buf[idx] = v;
+              buf[idx + 1] = v;
+              buf[idx + 2] = v;
+              buf[idx + 3] = 255;
+            }
+          }
+          noiseCtx.putImageData(noiseImgData, 0, 0);
+        } catch (e) {
+          enableCssNoiseFallback();
         }
-        noiseCtx.putImageData(noiseImgData, 0, 0);
       }
 
       function applyPreloaderVisuals(progress) {
         var clamped = Math.max(0, Math.min(1, progress));
         var topInset = ((1 - clamped) * 100).toFixed(2) + '%';
         var clipVal = 'inset(' + topInset + ' 0 0 0)';
-        noiseCanvas.style.clipPath = clipVal;
-        noiseCanvas.style.webkitClipPath = clipVal;
+        if (noiseCanvas) {
+          noiseCanvas.style.clipPath = clipVal;
+          noiseCanvas.style.webkitClipPath = clipVal;
+        }
+        if (noiseFallbackEl) {
+          noiseFallbackEl.style.clipPath = clipVal;
+          noiseFallbackEl.style.webkitClipPath = clipVal;
+        }
 
-        /* Défloutage progressif du fond transparent au fil du chargement (28px -> ~4px avant le dézoom final) */
         if (backdropEl) {
           var blurPx = Math.max(0, (1 - clamped * 0.85) * PRELOADER_MAX_BLUR);
           var blurCss = 'blur(' + blurPx.toFixed(1) + 'px)';
@@ -9030,13 +9231,13 @@
         if (pctEl) pctEl.textContent = Math.round(clamped * 100) + '%';
       }
 
-      /* Bloque la molette uniquement pendant le préchargement */
-      function blockWheelDuringPreload(e) {
+      /* Prevent mouse wheel scrolling only while entry curtain is active */
+      wheelHandler = function (e) {
         if (preloaderActive) e.preventDefault();
-      }
-      window.addEventListener('wheel', blockWheelDuringPreload, { passive: false });
+      };
+      window.addEventListener('wheel', wheelHandler, { passive: false });
 
-      /* Précharge tous les visuels clés du site pour une navigation fluide dès l'ouverture */
+      /* Preload only first-party local visuals (never block on third-party trackers/fonts) */
       var assetsToPreload = [
         'assets/mobile-noise-letters.png',
         'assets/ground-bg.png',
@@ -9067,17 +9268,17 @@
         'assets/char-superman-2.png'
       ];
 
-      var totalSteps = assetsToPreload.length + 1; /* +1 pour window.load / fonts */
+      var totalSteps = assetsToPreload.length + 1; /* +1 for local DOM ready */
       var loadedSteps = 0;
-      var windowLoadCounted = false;
+      var domReadyCounted = false;
       var displayedProgress = 0;
-      var startTime = performance.now();
+      var startTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
       var flyStarted = false;
 
-      function markWindowLoaded() {
-        if (windowLoadCounted) return;
-        windowLoadCounted = true;
-        preloaderPageLoaded = true;
+      function markDomReady() {
+        if (domReadyCounted) return;
+        domReadyCounted = true;
+        preloaderDomReady = true;
         loadedSteps++;
       }
 
@@ -9093,74 +9294,83 @@
         img.onerror = onAssetDone;
         img.src = src;
         if (img.complete) onAssetDone();
+        else setTimeout(onAssetDone, 1600);
       });
 
-      if (document.readyState === 'complete') {
-        markWindowLoaded();
+      if (document.readyState !== 'loading') {
+        markDomReady();
       } else {
-        window.addEventListener('load', markWindowLoaded);
+        document.addEventListener('DOMContentLoaded', markDomReady, { once: true });
+        setTimeout(markDomReady, 1200);
       }
 
       function launchDezoomToGround() {
         if (flyStarted) return;
         flyStarted = true;
-        if (!preloaderInitDone) init();
-        jumpToGroundStart();
-        onScroll();
+        try {
+          if (!preloaderInitDone) init();
+          jumpToGroundStart();
+          onScroll();
 
-        /* Calcule la trajectoire exacte (translation + dézoom scale) vers #noise-letters */
-        var startRect = logoEl.getBoundingClientRect();
-        var targetRect = getNoiseLettersFinalRect();
-        var startCx = startRect.width ? (startRect.left + startRect.width / 2) : (window.innerWidth / 2);
-        var startCy = startRect.height ? (startRect.top + startRect.height / 2) : (window.innerHeight / 2);
-        var targetCx = targetRect.left + targetRect.width / 2;
-        var targetCy = targetRect.top + targetRect.height / 2;
-        var dx = targetCx - startCx;
-        var dy = targetCy - startCy;
-        var sc = startRect.width > 0 ? (targetRect.width / startRect.width) : 0.72;
+          var startRect = logoEl.getBoundingClientRect();
+          var targetRect = getNoiseLettersFinalRect();
+          var startCx = startRect.width ? (startRect.left + startRect.width / 2) : (window.innerWidth / 2);
+          var startCy = startRect.height ? (startRect.top + startRect.height / 2) : (window.innerHeight / 2);
+          var targetCx = targetRect.left + targetRect.width / 2;
+          var targetCy = targetRect.top + targetRect.height / 2;
+          var dx = targetCx - startCx;
+          var dy = targetCy - startCy;
+          var sc = startRect.width > 0 ? (targetRect.width / startRect.width) : 0.72;
 
-        overlay.classList.add('preloader-flying');
-        document.body.classList.add('preloader-landing');
-        void logoEl.offsetWidth;
-        requestAnimationFrame(function () {
-          logoEl.style.transform =
-            'translate3d(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px), 0) ' +
-            'scale(' + sc.toFixed(4) + ')';
-        });
+          overlay.classList.add('nl-entry-flying');
+          document.body.classList.add('nl-entry-landing');
+          void logoEl.offsetWidth;
+          requestAnimationFrame(function () {
+            logoEl.style.transform =
+              'translate3d(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px), 0) ' +
+              'scale(' + sc.toFixed(4) + ')';
+          });
 
-        /* Maintient un léger crépitement de bruit blanc pendant le fondu du dézoom */
-        function tickFlyNoise(now) {
-          if (preloaderFinished) return;
-          drawWhiteNoiseFrame(now);
-          requestAnimationFrame(tickFlyNoise);
+          if (!useCssNoise) {
+            function tickFlyNoise(now) {
+              if (preloaderFinished) return;
+              drawWhiteNoiseFrame(now);
+              requestAnimationFrame(tickFlyNoise);
+            }
+            requestAnimationFrame(tickFlyNoise);
+          }
+
+          setTimeout(finishEntryCurtain, PRELOADER_FLY_MS + 40);
+        } catch (e) {
+          finishEntryCurtain();
         }
-        requestAnimationFrame(tickFlyNoise);
-
-        setTimeout(function () {
-          preloaderActive = false;
-          preloaderFinished = true;
-          document.body.classList.remove('is-preloading');
-          document.body.classList.remove('preloader-landing');
-          overlay.classList.add('preloader-done');
-          window.removeEventListener('wheel', blockWheelDuringPreload);
-        }, PRELOADER_FLY_MS + 40);
       }
 
+      /* Hard watchdog guarantees curtain always clears even if rAF is throttled */
+      hardWatchdogTimer = setTimeout(function () {
+        if (!flyStarted) {
+          applyPreloaderVisuals(1);
+          launchDezoomToGround();
+        }
+        setTimeout(finishEntryCurtain, PRELOADER_FLY_MS + 120);
+      }, PRELOADER_MAX_MS + 600);
+
       function tickPreloader(now) {
-        if (flyStarted) return;
-        drawWhiteNoiseFrame(now);
-        var elapsed = now - startTime;
+        if (flyStarted || preloaderFinished) return;
+        var ts = (typeof now === 'number' && isFinite(now)) ? now : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+        drawWhiteNoiseFrame(ts);
+        var elapsed = Math.max(0, ts - startTime);
         var rawRatio = Math.min(1, loadedSteps / totalSteps);
         var timeCap = Math.min(1, elapsed / PRELOADER_MIN_MS);
         var targetProgress = elapsed >= PRELOADER_MAX_MS ? 1 : Math.min(rawRatio, timeCap);
-        if (elapsed >= PRELOADER_MAX_MS) markWindowLoaded();
+        if (elapsed >= PRELOADER_MAX_MS) markDomReady();
 
         displayedProgress += (targetProgress - displayedProgress) * 0.14;
         if (targetProgress >= 1 && displayedProgress > 0.992) displayedProgress = 1;
 
         applyPreloaderVisuals(displayedProgress);
 
-        if (displayedProgress >= 1 && (preloaderPageLoaded || elapsed >= PRELOADER_MAX_MS)) {
+        if (displayedProgress >= 1 && (preloaderDomReady || elapsed >= PRELOADER_MAX_MS)) {
           applyPreloaderVisuals(1);
           setTimeout(launchDezoomToGround, 140);
           return;
@@ -9178,27 +9388,27 @@
       preloaderInitDone = true;
       IS_MOBILE = window.innerWidth <= MOBILE_BREAKPOINT;
       IS_TABLET = !IS_MOBILE && (window.innerWidth <= TABLET_MAX_WIDTH || window.innerHeight >= 1000);
-      measureLayout();
-      buildClouds();
-      buildVideoSection();
-      hideBothPlaylistSats();
-      initBio();
-      initMuteBtn();
-      initBurgerMenu();
-      initCharacterDrag();
-      initContactModal();
-      initShopSection();
-      initGalaxySection();
-      initNoiseHover();
-      bindNoiseLettersRatioSync();
-      positionHitbox();
-      showFrame('char-sit');
-      showBubble(0);
-      drawSky(0);
-      jumpToGroundStart();
+      safeRun(measureLayout);
+      safeRun(buildClouds);
+      safeRun(buildVideoSection);
+      safeRun(hideBothPlaylistSats);
+      safeRun(initBio);
+      safeRun(initMuteBtn);
+      safeRun(initBurgerMenu);
+      safeRun(initCharacterDrag);
+      safeRun(initContactModal);
+      safeRun(initShopSection);
+      safeRun(initGalaxySection);
+      safeRun(initNoiseHover);
+      safeRun(bindNoiseLettersRatioSync);
+      safeRun(positionHitbox);
+      safeRun(function () { showFrame('char-sit'); });
+      safeRun(function () { showBubble(0); });
+      safeRun(function () { drawSky(0); });
+      safeRun(jumpToGroundStart);
       setTimeout(function () {
-        jumpToGroundStart();
-        onScroll();
+        safeRun(jumpToGroundStart);
+        safeRun(onScroll);
       }, 60);
     }
 
@@ -9248,14 +9458,20 @@
       resizeGalaxyCanvas();
       onScroll();
     });
-    /* Initialise la scène immédiatement pour qu'elle soit visible derrière le fond flou dès la 1ère frame */
-    init();
-    startSitePreloader();
+    /* Initialize scene immediately behind the blurred curtain, never letting any error freeze the page */
+    safeRun(init);
+    try {
+      startSitePreloader();
+    } catch (e) {
+      document.body.classList.remove('nl-entering', 'nl-entry-landing');
+      var c = document.getElementById('nl-entry-curtain');
+      if (c) c.classList.add('nl-entry-done');
+    }
     window.addEventListener('load', function () {
-      measureLayout();
-      positionHitbox();
-      jumpToGroundStart();
-      onScroll();
+      safeRun(measureLayout);
+      safeRun(positionHitbox);
+      safeRun(jumpToGroundStart);
+      safeRun(onScroll);
     });
   </script>
 </body>

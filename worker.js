@@ -3,7 +3,7 @@ const PRODUCTS_CATALOG = Object.freeze({
   'we-dont-want-to-knee': Object.freeze({
     id: 'we-dont-want-to-knee',
     title: "DIGITAL TRACK — We Don't Want To Knee",
-    description: "We Don't Want To Knee — Noise Ladder (MP3 + master studio WAV inclus)",
+    description: "We Don't Want To Knee — Noise Ladder (MP3 + Studio Master WAV included)",
     unitAmount: 100, // 1.00 EUR
     currency: 'eur',
     livePriceId: 'price_1UhQMkB6EZCrZbDxJVx2NvLe',
@@ -253,7 +253,7 @@ async function handleOrderStatus(url, env) {
     return jsonResponse({ paid: false, configured: false, error: 'Stripe backend key not configured' }, 503);
   }
   if (result.notFound) {
-    return jsonResponse({ paid: false, error: 'Commande introuvable' }, 404);
+    return jsonResponse({ paid: false, error: 'Order not found' }, 404);
   }
   if (!result.paid) {
     return jsonResponse({ paid: false, status: result.status || 'unpaid' });
@@ -283,19 +283,19 @@ async function handleOrderStatus(url, env) {
 async function handleDownload(sessionId, format, env, ctx) {
   const fmt = String(format || '').toLowerCase();
   if (fmt !== 'mp3' && fmt !== 'wav') {
-    return new Response('Format invalide', { status: 400 });
+    return new Response('Invalid format', { status: 400 });
   }
   const result = await verifyPaidStripeSession(env, sessionId);
   if (!result.configured) {
-    return new Response('Serveur de téléchargement non configuré.', { status: 503 });
+    return new Response('Download server not configured.', { status: 503 });
   }
   if (!result.paid) {
-    return new Response('Paiement requis pour télécharger ce fichier.', { status: 403 });
+    return new Response('Payment required to download this file.', { status: 403 });
   }
 
   const product = PRODUCTS_CATALOG[result.order.productId] || PRODUCTS_CATALOG['we-dont-want-to-knee'];
   const fileInfo = product && product.files && product.files[fmt];
-  if (!fileInfo) return new Response('Fichier audio introuvable.', { status: 404 });
+  if (!fileInfo) return new Response('Audio file not found.', { status: 404 });
 
   // Option 1: Zero-copy streaming from private Cloudflare Workers KV (AUDIO_KV — 100% free tier)
   if (env && env.AUDIO_KV && fileInfo.kvPrefix && typeof env.AUDIO_KV.get === 'function') {
@@ -368,7 +368,7 @@ async function handleDownload(sessionId, format, env, ctx) {
     }
   }
 
-  return new Response('Fichier audio introuvable sur le serveur.', { status: 404 });
+  return new Response('Audio file not found on server.', { status: 404 });
 }
 
 async function sendDownloadEmail(env, domain, session, product) {
@@ -398,25 +398,25 @@ async function sendDownloadEmail(env, domain, session, product) {
   const html = [
     '<div style="font-family:monospace,sans-serif;background:#06060c;color:#ede9e0;padding:28px;">',
     '<div style="max-width:520px;margin:0 auto;background:#edd69c;color:#16132b;border:2px solid #16132b;padding:26px;border-radius:6px;">',
-    '<h1 style="margin:0 0 12px;font-size:22px;letter-spacing:1px;">NOISE LADDER — MERCI !</h1>',
-    `<p style="margin:0 0 16px;line-height:1.5;">Ton paiement pour <strong>${product.title}</strong> est confirmé. Télécharge tes fichiers haute qualité ci-dessous :</p>`,
-    `<p style="margin:0 0 10px;"><a href="${mp3Url}" style="display:inline-block;background:#ff9c3b;color:#16132b;font-weight:bold;text-decoration:none;padding:12px 18px;border:2px solid #16132b;border-radius:4px;">⬇ TÉLÉCHARGER MP3 (320 kbps)</a></p>`,
-    `<p style="margin:0 0 16px;"><a href="${wavUrl}" style="display:inline-block;background:#f7e4b2;color:#16132b;font-weight:bold;text-decoration:none;padding:12px 18px;border:2px solid #16132b;border-radius:4px;">⬇ TÉLÉCHARGER WAV (MASTER STUDIO)</a></p>`,
-    `<p style="margin:0 0 12px;font-size:13px;">Page de téléchargement permanente : <a href="${successUrl}" style="color:#16132b;">${successUrl}</a></p>`,
-    `<p style="margin:0;font-size:11px;opacity:0.75;">Référence : ${session.id}</p>`,
+    '<h1 style="margin:0 0 12px;font-size:22px;letter-spacing:1px;">NOISE LADDER — THANK YOU!</h1>',
+    `<p style="margin:0 0 16px;line-height:1.5;">Your payment for <strong>${product.title}</strong> is confirmed. Download your high-quality audio files below:</p>`,
+    `<p style="margin:0 0 10px;"><a href="${mp3Url}" style="display:inline-block;background:#ff9c3b;color:#16132b;font-weight:bold;text-decoration:none;padding:12px 18px;border:2px solid #16132b;border-radius:4px;">⬇ DOWNLOAD MP3 (320 kbps)</a></p>`,
+    `<p style="margin:0 0 16px;"><a href="${wavUrl}" style="display:inline-block;background:#f7e4b2;color:#16132b;font-weight:bold;text-decoration:none;padding:12px 18px;border:2px solid #16132b;border-radius:4px;">⬇ DOWNLOAD WAV (STUDIO MASTER)</a></p>`,
+    `<p style="margin:0 0 12px;font-size:13px;">Permanent download page: <a href="${successUrl}" style="color:#16132b;">${successUrl}</a></p>`,
+    `<p style="margin:0;font-size:11px;opacity:0.75;">Reference: ${session.id}</p>`,
     '</div></div>'
   ].join('');
 
   const text = [
-    `NOISE LADDER — MERCI !`,
+    `NOISE LADDER — THANK YOU!`,
     ``,
-    `Ton paiement pour ${product.title} est confirmé.`,
+    `Your payment for ${product.title} is confirmed.`,
     ``,
-    `Télécharger MP3 (320 kbps) : ${mp3Url}`,
-    `Télécharger WAV (Master Studio) : ${wavUrl}`,
-    `Page de téléchargement : ${successUrl}`,
+    `Download MP3 (320 kbps): ${mp3Url}`,
+    `Download WAV (Studio Master): ${wavUrl}`,
+    `Download page: ${successUrl}`,
     ``,
-    `Référence : ${session.id}`
+    `Reference: ${session.id}`
   ].join('\n');
 
   const resp = await fetch('https://api.resend.com/emails', {
@@ -428,7 +428,7 @@ async function sendDownloadEmail(env, domain, session, product) {
     body: JSON.stringify({
       from: fromAddr,
       to: [toEmail],
-      subject: `NOISE LADDER — Télécharge "${product.title}" (MP3 + WAV)`,
+      subject: `NOISE LADDER — Download "${product.title}" (MP3 + WAV)`,
       html,
       text
     })

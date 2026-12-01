@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -111,21 +111,21 @@
 </head>
 <body>
   <div class="card">
-    <div class="badge" id="type-badge">CONFIRMATION STRIPE</div>
-    <h1 id="title">MERCI !</h1>
+    <div class="badge" id="type-badge">STRIPE CONFIRMATION</div>
+    <h1 id="title">THANK YOU!</h1>
     <img id="artwork" class="artwork" src="" alt="Artwork">
-    <p id="message">Vérification de votre paiement Stripe en cours...</p>
+    <p id="message">Verifying your Stripe payment...</p>
 
     <div class="downloads" id="downloads-box">
-      <a id="dl-mp3" class="dl-btn" href="#" download>⬇ TÉLÉCHARGER MP3 (320 kbps)</a>
-      <a id="dl-wav" class="dl-btn secondary" href="#" download>⬇ TÉLÉCHARGER WAV (MASTER STUDIO)</a>
+      <a id="dl-mp3" class="dl-btn" href="#" download>⬇ DOWNLOAD MP3 (320 kbps)</a>
+      <a id="dl-wav" class="dl-btn secondary" href="#" download>⬇ DOWNLOAD WAV (STUDIO MASTER)</a>
     </div>
 
     <div class="info-box">
-      <div><strong>RÉFÉRENCE :</strong> <span id="session-ref">—</span></div>
+      <div><strong>REFERENCE:</strong> <span id="session-ref">—</span></div>
     </div>
 
-    <a href="/" class="back-btn">◀ RETOUR AU SITE</a>
+    <a href="/" class="back-btn">◀ BACK TO SITE</a>
   </div>
 
   <script>
@@ -143,7 +143,7 @@
     let attempts = 0;
     function checkOrder() {
       if (!sessionId) {
-        msgEl.textContent = 'Paiement reçu ! Si vous avez payé via un lien externe, vérifiez votre email de confirmation.';
+        msgEl.textContent = 'Payment received! If you paid via an external link, please check your confirmation email.';
         return;
       }
       fetch('/api/order-status?session_id=' + encodeURIComponent(sessionId))
@@ -171,29 +171,29 @@
             }
             if (hasMp3 || hasWav) {
               const emailNote = (data.emailConfigured && data.customerEmail)
-                ? ' (Une copie du lien a aussi été envoyée à ' + data.customerEmail + '.)'
-                : ' Conserve cette page dans tes favoris pour re-télécharger plus tard.';
-              msgEl.textContent = 'Paiement validé ! Télécharge tes fichiers haute qualité ci-dessous :' + emailNote;
+                ? ' (A copy of the download link was also sent to ' + data.customerEmail + '.)'
+                : ' Bookmark this page to re-download your files anytime.';
+              msgEl.textContent = 'Payment confirmed! Download your high-quality audio files below:' + emailNote;
               dlBox.style.display = 'flex';
             } else {
-              msgEl.textContent = 'Paiement validé ! Conservez votre référence ci-dessous — vos liens MP3 + WAV sont en cours de mise en ligne, contactez Noise Ladder pour les recevoir immédiatement.';
+              msgEl.textContent = 'Payment confirmed! Please keep your reference below — your MP3 + WAV links are being prepared, contact Noise Ladder to receive them right away.';
               dlBox.style.display = 'none';
             }
           } else if (data && data.configured === false) {
             titleEl.textContent = "WE DON'T WANT TO KNEE";
             artEl.src = '/products/Vignette-knee.png';
             artEl.style.display = 'block';
-            msgEl.textContent = 'Paiement reçu par Stripe ! Conservez votre référence ci-dessous pour recevoir vos fichiers MP3 + WAV.';
+            msgEl.textContent = 'Payment received by Stripe! Please keep your reference below to receive your MP3 + WAV files.';
           } else if (attempts < 5) {
             attempts++;
-            msgEl.textContent = 'Confirmation du paiement en cours...';
+            msgEl.textContent = 'Confirming your payment...';
             setTimeout(checkOrder, 1800);
           } else {
-            msgEl.textContent = 'Paiement en attente de confirmation bancaire. Gardez cette page ou votre référence de commande.';
+            msgEl.textContent = 'Payment is awaiting bank confirmation. Please bookmark this page or keep your order reference.';
           }
         })
         .catch(() => {
-          msgEl.textContent = 'Paiement validé par Stripe. Contactez Noise Ladder avec votre référence ci-dessous en cas de souci.';
+          msgEl.textContent = 'Payment confirmed by Stripe. Please contact Noise Ladder with your reference below if you need help.';
         });
     }
 
